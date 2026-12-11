@@ -1,0 +1,8 @@
+{
+  "prompt": "The exports from the LMS retry look odd because a few option labels are doubled. Please calculate grades.csv for this geology check-in from the attached files.",
+  "verifier": "verifiers/verifier_003.py",
+  "files": {
+    "key.csv": "use-cases/files/003/key.csv",
+    "responses.csv": "use-cases/files/003/responses.csv"
+  }
+}

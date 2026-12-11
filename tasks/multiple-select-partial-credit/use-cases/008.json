@@ -1,0 +1,8 @@
+{
+  "prompt": "Can you save grades.csv for this engineering standards activity? Use the workbook export and my marking key. The long item on inspection is worth more.",
+  "verifier": "verifiers/verifier_008.py",
+  "files": {
+    "key.csv": "use-cases/files/008/key.csv",
+    "responses.csv": "use-cases/files/008/responses.csv"
+  }
+}

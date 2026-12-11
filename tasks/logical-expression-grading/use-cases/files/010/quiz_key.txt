@@ -1,0 +1,8 @@
+Logic quiz, answer key
+
+Question 1. The heater is disabled if the stop switch is pressed, even in service mode. Otherwise either a request or service mode starts it.
+Variables, in this order:
+  S: Stop pressed
+  R: Heat requested
+  M: Service mode
+Answer key: NOT S AND (R OR M)

@@ -1,0 +1,8 @@
+{
+  "prompt": "Can you grade the first question on the alarm worksheet? I've attached the LMS export and the key. Several students wrote a rather different expression from mine.",
+  "verifier": "verifiers/verifier_007.py",
+  "files": {
+    "quiz_key.txt": "use-cases/files/007/quiz_key.txt",
+    "responses.csv": "use-cases/files/007/responses.csv"
+  }
+}

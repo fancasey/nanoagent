@@ -1,0 +1,8 @@
+{
+  "prompt": "The finance quiz grade import is due this afternoon. Please make grades.csv using the answer key and selections in the folder.",
+  "verifier": "verifiers/verifier_010.py",
+  "files": {
+    "key.csv": "use-cases/files/010/key.csv",
+    "responses.csv": "use-cases/files/010/responses.csv"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "prompt": "Can you use the attached norming sample to select the rubric for our debate reflections? I've included the target band sizes and the weights the faculty approved.",
+  "verifier": "verifiers/verifier_009.py",
+  "files": {
+    "responses.csv": "use-cases/files/009/responses.csv",
+    "candidates.csv": "use-cases/files/009/candidates.csv",
+    "target.csv": "use-cases/files/009/target.csv"
+  }
+}

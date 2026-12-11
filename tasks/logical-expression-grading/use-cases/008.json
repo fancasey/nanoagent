@@ -1,0 +1,8 @@
+{
+  "prompt": "We had a few abandoned submissions on the water-tank quiz. Please grade question 1 from the attached export against the key so I can close out this section.",
+  "verifier": "verifiers/verifier_008.py",
+  "files": {
+    "quiz_key.txt": "use-cases/files/008/quiz_key.txt",
+    "responses.csv": "use-cases/files/008/responses.csv"
+  }
+}

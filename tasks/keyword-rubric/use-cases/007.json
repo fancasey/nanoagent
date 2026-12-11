@@ -1,0 +1,7 @@
+{
+  "prompt": "I pulled the pipetting answers into answers.csv. Please score them against two groups. The technique group needs both first stop and second stop. The contamination group takes either fresh tip or new tip, but new tip should be ignored if they also say reuse the tip.",
+  "verifier": "verifiers/verifier_007.py",
+  "files": {
+    "answers.csv": "use-cases/files/007/answers.csv"
+  }
+}

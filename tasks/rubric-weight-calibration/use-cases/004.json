@@ -1,0 +1,9 @@
+{
+  "prompt": "I need a rubric choice for the evidence synthesis assignment. The chair asked us to use the cohort profile in the attached target file and one of the three approved candidates.",
+  "verifier": "verifiers/verifier_004.py",
+  "files": {
+    "responses.csv": "use-cases/files/004/responses.csv",
+    "candidates.csv": "use-cases/files/004/candidates.csv",
+    "target.csv": "use-cases/files/004/target.csv"
+  }
+}

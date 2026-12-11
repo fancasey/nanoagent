@@ -1,0 +1,7 @@
+{
+  "prompt": "I want a short mixed set for the review session, starting at the end of multiple choice and including the first graphing problem. Please transcribe the complete questions on pages 10 through 14 of this booklet into questions.json.",
+  "verifier": "verifiers/verifier_010.py",
+  "files": {
+    "Algebra II Regents August 2026.pdf": "use-cases/files/001/Algebra II Regents August 2026.pdf"
+  }
+}

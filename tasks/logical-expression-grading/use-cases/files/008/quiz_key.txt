@@ -1,0 +1,7 @@
+Logic quiz, answer key
+
+Question 1. The pump is enabled when the tank is below its limit and maintenance lockout is off.
+Variables, in this order:
+  L: Tank below limit
+  M: Locked out
+Answer key: L AND NOT M

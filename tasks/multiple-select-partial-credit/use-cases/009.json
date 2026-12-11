@@ -1,0 +1,8 @@
+{
+  "prompt": "I need the scores from our Spanish placement quiz out of the raw response export. Could you produce grades.csv with the points from the attached key?",
+  "verifier": "verifiers/verifier_009.py",
+  "files": {
+    "key.csv": "use-cases/files/009/key.csv",
+    "responses.csv": "use-cases/files/009/responses.csv"
+  }
+}

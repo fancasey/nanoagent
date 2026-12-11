@@ -1,0 +1,7 @@
+Student,Q1
+Nina Patel,B AND (P OR S)
+Luis Ortega,S OR P AND B
+June Kim,NOT (NOT S AND (NOT B OR NOT P))
+Tariq Bell,B AND P
+Eva Rossi,B OR P OR S
+Ivy Tran,B AND S OR P

@@ -1,0 +1,7 @@
+Student,Q1
+Nina Patel,NOT A XOR B XOR C
+Luis Ortega,A XOR B XOR C
+June Kim,(A XOR B) OR C
+Tariq Bell,NOT (A XOR B)
+Eva Rossi,NOT (C XOR (A XOR B))
+Ivy Tran,A XNOR B XNOR C

@@ -1,0 +1,8 @@
+{
+  "prompt": "Could you check the first item on the sensor quiz while I mark the written work? I attached the key and the responses.",
+  "verifier": "verifiers/verifier_009.py",
+  "files": {
+    "quiz_key.txt": "use-cases/files/009/quiz_key.txt",
+    "responses.csv": "use-cases/files/009/responses.csv"
+  }
+}

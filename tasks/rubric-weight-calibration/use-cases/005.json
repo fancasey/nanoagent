@@ -1,0 +1,9 @@
+{
+  "prompt": "Which of the approved weight sets should we use for the internship portfolio? The attached band counts are what we agreed on in the norming meeting.",
+  "verifier": "verifiers/verifier_005.py",
+  "files": {
+    "responses.csv": "use-cases/files/005/responses.csv",
+    "candidates.csv": "use-cases/files/005/candidates.csv",
+    "target.csv": "use-cases/files/005/target.csv"
+  }
+}

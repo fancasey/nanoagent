@@ -1,0 +1,7 @@
+{
+  "prompt": "Could you make a questions.json for page 11 of the August 2026 Algebra II booklet? I'm pulling the first constructed-response item for tomorrow's meeting.",
+  "verifier": "verifiers/verifier_007.py",
+  "files": {
+    "Algebra II Regents August 2026.pdf": "use-cases/files/001/Algebra II Regents August 2026.pdf"
+  }
+}

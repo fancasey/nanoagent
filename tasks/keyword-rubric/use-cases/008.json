@@ -1,0 +1,7 @@
+{
+  "prompt": "Could you score this class export, answers.csv, from the café directions exercise? I want one group for la gare, one for café, one for tout droit and one for à gauche or tournez à gauche.",
+  "verifier": "verifiers/verifier_008.py",
+  "files": {
+    "answers.csv": "use-cases/files/008/answers.csv"
+  }
+}

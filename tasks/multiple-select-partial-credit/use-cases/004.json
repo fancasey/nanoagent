@@ -1,0 +1,8 @@
+{
+  "prompt": "Could you grade the driving theory worksheet and leave grades.csv beside the instructor's key? Two candidates didn't finish entering their selections.",
+  "verifier": "verifiers/verifier_004.py",
+  "files": {
+    "key.csv": "use-cases/files/004/key.csv",
+    "responses.csv": "use-cases/files/004/responses.csv"
+  }
+}

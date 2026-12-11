@@ -1,0 +1,8 @@
+Logic quiz, answer key
+
+Question 1. The backup reading is used whenever the primary and backup readings disagree, provided the backup has been tested.
+Variables, in this order:
+  P: Primary signal
+  B: Backup signal
+  T: Backup tested
+Answer key: (P XOR B) AND T

@@ -1,0 +1,8 @@
+{
+  "prompt": "I have the server-room quiz key and the morning section's export. Could you mark question 1 for me before I send the marks to the instructor?",
+  "verifier": "verifiers/verifier_006.py",
+  "files": {
+    "quiz_key.txt": "use-cases/files/006/quiz_key.txt",
+    "responses.csv": "use-cases/files/006/responses.csv"
+  }
+}

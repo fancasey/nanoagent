@@ -1,0 +1,7 @@
+{
+  "prompt": "The database quiz responses are in answers.csv. Please score my locking question. The groups are shared lock, exclusive lock, deadlock unless they say deadlock free, and either rollback or both abort and transaction.",
+  "verifier": "verifiers/verifier_009.py",
+  "files": {
+    "answers.csv": "use-cases/files/009/answers.csv"
+  }
+}

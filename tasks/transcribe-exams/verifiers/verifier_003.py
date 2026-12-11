@@ -3,7 +3,7 @@
 from exam import check_file, expected_file
 
 # The page range as the prompt states it.
-EXPECTED = expected_file(1, 5)
+EXPECTED = expected_file("003", 1, 5)
 
 
 def check(run):

@@ -1,0 +1,7 @@
+{
+  "prompt": "Would you score my networking exit tickets in answers.csv? Give one group each for checksum or CRC, retransmit or retransmission, sequence number, and timeout. Timeout should only count if they do not also say never times out.",
+  "verifier": "verifiers/verifier_006.py",
+  "files": {
+    "answers.csv": "use-cases/files/006/answers.csv"
+  }
+}

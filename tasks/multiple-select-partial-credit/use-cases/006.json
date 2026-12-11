@@ -1,0 +1,8 @@
+{
+  "prompt": "I need grades.csv for the first-aid refresher quiz. Please use the attached key and the responses we collected after class.",
+  "verifier": "verifiers/verifier_006.py",
+  "files": {
+    "key.csv": "use-cases/files/006/key.csv",
+    "responses.csv": "use-cases/files/006/responses.csv"
+  }
+}

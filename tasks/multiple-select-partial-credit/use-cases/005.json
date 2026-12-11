@@ -1,0 +1,8 @@
+{
+  "prompt": "Please prepare grades.csv for the music placement quiz. Students could choose more than one response per item, and I've attached the official marking key.",
+  "verifier": "verifiers/verifier_005.py",
+  "files": {
+    "key.csv": "use-cases/files/005/key.csv",
+    "responses.csv": "use-cases/files/005/responses.csv"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "prompt": "Please make questions.json for pages 21 through 23 in the Algebra II booklet. The last question spans a page break and I'd like to import it as a single item.",
+  "verifier": "verifiers/verifier_009.py",
+  "files": {
+    "Algebra II Regents August 2026.pdf": "use-cases/files/001/Algebra II Regents August 2026.pdf"
+  }
+}

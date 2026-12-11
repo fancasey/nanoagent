@@ -1,0 +1,9 @@
+{
+  "prompt": "The writing tutors tried three permissible weight sets. Which one best matches the provided grade-band target on the sample evaluations?",
+  "verifier": "verifiers/verifier_003.py",
+  "files": {
+    "responses.csv": "use-cases/files/003/responses.csv",
+    "candidates.csv": "use-cases/files/003/candidates.csv",
+    "target.csv": "use-cases/files/003/target.csv"
+  }
+}

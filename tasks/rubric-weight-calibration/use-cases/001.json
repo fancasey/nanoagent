@@ -1,0 +1,9 @@
+{
+  "prompt": "Could you select the rubric weights for my lab reports? The four criterion levels and the approved options are attached, along with the target counts from the department.",
+  "verifier": "verifiers/verifier_001.py",
+  "files": {
+    "responses.csv": "use-cases/files/001/responses.csv",
+    "candidates.csv": "use-cases/files/001/candidates.csv",
+    "target.csv": "use-cases/files/001/target.csv"
+  }
+}

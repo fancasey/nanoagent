@@ -1,0 +1,9 @@
+{
+  "prompt": "Please find the right weight set for the second tutorial section. Its provisional marks and the first section's grade-band counts are attached with the approved weights.",
+  "verifier": "verifiers/verifier_008.py",
+  "files": {
+    "responses.csv": "use-cases/files/008/responses.csv",
+    "candidates.csv": "use-cases/files/008/candidates.csv",
+    "target.csv": "use-cases/files/008/target.csv"
+  }
+}

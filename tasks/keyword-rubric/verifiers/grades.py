@@ -2,6 +2,7 @@
 
 import json
 import re
+from decimal import Decimal
 from pathlib import Path
 
 from contract import EvidenceGroup, PhraseAlternative, StudentAnswer
@@ -43,10 +44,9 @@ def check_answer(run, expected):
     for line, want in zip(got, expected):
         student, _, score = want.rpartition(": ")
         name, _, number = line.rpartition(":")
-        try:
-            right = name.strip() == student and float(number) == float(score)
-        except ValueError:
-            right = False
+        number = number.strip()
+        right = (name.strip() == student and re.fullmatch(r"[0-9]+(?:[.][0-9]+)?", number)
+                 and Decimal(number) == Decimal(score))
         if not right:
             return {"correct": False, "reason": f"got {line!r}, expected {want!r}"}
     if len(got) != len(expected):

@@ -1,0 +1,7 @@
+{
+  "prompt": "Can you score the answers in answers.csv from the worksheet on binary search? Count binary search once, sorted or ascending once, midpoint or middle once, and halve or both discard and half once.",
+  "verifier": "verifiers/verifier_010.py",
+  "files": {
+    "answers.csv": "use-cases/files/010/answers.csv"
+  }
+}

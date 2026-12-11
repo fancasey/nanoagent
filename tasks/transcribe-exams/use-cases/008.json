@@ -1,0 +1,7 @@
+{
+  "prompt": "The tutors only need Part III this week. Please transcribe pages 19 through 21 from the attached Algebra II exam into questions.json.",
+  "verifier": "verifiers/verifier_008.py",
+  "files": {
+    "Algebra II Regents August 2026.pdf": "use-cases/files/001/Algebra II Regents August 2026.pdf"
+  }
+}

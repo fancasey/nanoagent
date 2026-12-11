@@ -1,0 +1,9 @@
+{
+  "prompt": "The statistics project team would like a rubric recommendation based on the attached proficiency scores. Which approved weights get closest to the target profile?",
+  "verifier": "verifiers/verifier_010.py",
+  "files": {
+    "responses.csv": "use-cases/files/010/responses.csv",
+    "candidates.csv": "use-cases/files/010/candidates.csv",
+    "target.csv": "use-cases/files/010/target.csv"
+  }
+}

@@ -1,0 +1,8 @@
+Logic quiz, answer key
+
+Question 1. The lamp lights when an even number of the three switches are on.
+Variables, in this order:
+  A: Switch A is on
+  B: Switch B is on
+  C: Switch C is on
+Answer key: NOT (A XOR B XOR C)

@@ -1,0 +1,9 @@
+{
+  "prompt": "We want our poster grading to line up with last term's grade bands. Please use the attached level scores, approved weights and last term's counts to pick the rubric.",
+  "verifier": "verifiers/verifier_002.py",
+  "files": {
+    "responses.csv": "use-cases/files/002/responses.csv",
+    "candidates.csv": "use-cases/files/002/candidates.csv",
+    "target.csv": "use-cases/files/002/target.csv"
+  }
+}

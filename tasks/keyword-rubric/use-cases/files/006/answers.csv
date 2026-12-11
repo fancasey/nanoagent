@@ -1,0 +1,7 @@
+student_id,answer
+Avery,"The ＣＲＣ failed, so retransmit when the timeout expires."
+Luca,"Checksum timeout, but it never times out."
+Samira,A sequence number helps detect a retransmission.
+Grace,
+Morgan,CRC32 with a timeout_counter.
+Mateo,CRC. Sequence number. Timeout. Retransmit.

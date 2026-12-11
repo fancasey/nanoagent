@@ -1,0 +1,9 @@
+{
+  "prompt": "Before we hand back the policy briefs, could you pick the rubric using the attached shortlists, student levels and target counts?",
+  "verifier": "verifiers/verifier_007.py",
+  "files": {
+    "responses.csv": "use-cases/files/007/responses.csv",
+    "candidates.csv": "use-cases/files/007/candidates.csv",
+    "target.csv": "use-cases/files/007/target.csv"
+  }
+}

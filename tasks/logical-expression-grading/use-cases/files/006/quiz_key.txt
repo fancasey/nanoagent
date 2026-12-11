@@ -1,0 +1,8 @@
+Logic quiz, answer key
+
+Question 1. The server room admits visitors only if both credentials are present or a supervisor has authorized an exception.
+Variables, in this order:
+  B: Badge present
+  P: PIN supplied
+  S: Supervisor exception
+Answer key: B AND P OR S

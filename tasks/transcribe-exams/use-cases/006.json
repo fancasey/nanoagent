@@ -1,0 +1,7 @@
+{
+  "prompt": "I'm adding the middle of the multiple-choice section to our practice bank. Please transcribe the complete questions on pages 6 through 9 of the attached August 2026 Algebra II Regents into questions.json.",
+  "verifier": "verifiers/verifier_006.py",
+  "files": {
+    "Algebra II Regents August 2026.pdf": "use-cases/files/001/Algebra II Regents August 2026.pdf"
+  }
+}

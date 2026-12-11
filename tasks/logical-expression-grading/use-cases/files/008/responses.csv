@@ -1,0 +1,8 @@
+Student,Q1
+Nina Patel,
+Luis Ortega,L AND
+June Kim,L AND not M
+Tariq Bell,((L)) AND NOT M
+Eva Rossi,NOT L AND M
+Ivy Tran,L AND NOT NOT M
+Ali Saad,L AND NOT (L AND M)

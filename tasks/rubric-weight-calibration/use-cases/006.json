@@ -1,0 +1,9 @@
+{
+  "prompt": "Our capstone presentations are scored. Please choose the approved rubric whose distribution best fits the coordinator's target in the attachments.",
+  "verifier": "verifiers/verifier_006.py",
+  "files": {
+    "responses.csv": "use-cases/files/006/responses.csv",
+    "candidates.csv": "use-cases/files/006/candidates.csv",
+    "target.csv": "use-cases/files/006/target.csv"
+  }
+}

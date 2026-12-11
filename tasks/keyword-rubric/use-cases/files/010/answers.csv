@@ -1,0 +1,6 @@
+student_id,answer
+Avery,Binary search works on a sorted array. Compare the midpoint and discard half.
+Luca,"A binary search finds the middle, then can halve the interval."
+Samira,ascending_order and middle_index.
+Grace,The input is unsorted; discard an endpoint.
+Morgan,Ascending. Discard the lower half.

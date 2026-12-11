@@ -1,0 +1,8 @@
+{
+  "prompt": "The physiology practice quiz is ready to mark. Could you turn the attached key and LMS responses into grades.csv?",
+  "verifier": "verifiers/verifier_001.py",
+  "files": {
+    "key.csv": "use-cases/files/001/key.csv",
+    "responses.csv": "use-cases/files/001/responses.csv"
+  }
+}

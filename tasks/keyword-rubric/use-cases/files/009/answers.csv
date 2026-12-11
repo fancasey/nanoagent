@@ -1,0 +1,6 @@
+student_id,answer
+Avery,The shared lock stays. Abort the transaction after deadlock.
+Luca,"Use an exclusive lock with rollback, this is deadlock free."
+Samira,With shared-lock and exclusive locks a deadlock is possible.
+Grace,Abort the transaction or rollback after a deadlock.
+Morgan,shared lock; exclusive lock; DEADLOCK; rollback.
