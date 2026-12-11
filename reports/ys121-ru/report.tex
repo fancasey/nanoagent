@@ -1,0 +1,91 @@
+% The final report. Copy this folder to reports/<NetID>/, fill in report.yaml, then from the repo's top:
+%   uv run --with matplotlib reports/<NetID>/make_numbers.py    (writes numbers.tex, task0.tex, main_plot.pdf)
+%   cd reports/<NetID> && latexmk -pdf report.tex               (writes report.pdf)
+% Every number in the text is a macro from numbers.tex: never type one by hand.
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\input{numbers.tex}
+
+\title{Exact Tools for Exam Grading}
+\author{Team NetIDs\\ \texttt{ys121-ru}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{0. Explore and Evaluate the Benchmark (Task 0)}
+% The reference harnesses on your tasks (5 per team member) on two or more models, with the sweep commands; what succeeds, what fails and why.
+Each table reports mean cached input tokens, total input tokens, output tokens, and end-to-end latency per run. The Right column counts verifier passes out of all runs. The list below each table records every failed run, including provider and harness errors. The reference matrix contains \TotalRuns{} runs and cost \$\TotalCost{}.
+
+{\raggedright We ran all reference harnesses with the same task versions on
+\path{deepseek/deepseek-v4.1-flash-1017} (Nebius) and
+\path{qwen/qwen3.5-flash-02-23} (Alibaba). The sweep reused the Codex pilot
+runs on the final cases. The task and model lists are in \texttt{report.yaml}.\par}
+
+\input{task0.tex}
+
+\section*{1. Task Selection}
+The tasks cover exam intake, rubric calibration, and grading. The transcription task extracts complete questions and their separate parts from page ranges in a printed exam. The calibration task applies approved weight sets to the same proficiency marks and selects the set whose grade distribution best fits a reference cohort or target.
+
+The grading tasks require different kinds of evidence. Boolean-expression grading checks semantic equivalence and finds the minimum structural repair of a wrong expression. Keyword grading looks for exact normalized evidence in free-text responses, including required and excluded phrases. Multiple-select grading assigns credit from keyed options, wrong-option penalties, and void decisions. Each task can expose time and context spent writing grading code or rereading source documents.
+
+\section*{2. Task Validation}
+The Boolean verifier loads the key and responses, parses case-sensitive expressions with the specified precedence, and enumerates truth assignments. For each readable mismatch, breadth-first traversal enumerates all permitted one-edit neighbors at successive distances. A visited set preserves the minimum distance when a repair yields a semantically equivalent expression with a different tree.
+
+The keyword verifier performs Unicode NFKC normalization, full case folding, and whitespace collapse before checking phrase boundaries. It counts each satisfied group once and compares ordered scores as plain decimals. The transcription verifier opens the original PDF using each case's attachment mapping. Printed question locations and part starts identify complete questions and partition their text. It compares the full prompt, ordered parts, and source pages, allowing formatting whitespace.
+
+The multiple-select verifier derives scores from the CSV key and export. It deduplicates selections, omits void items, clamps each item score to zero, and rounds the exact total at output. The calibration verifier evaluates approved weights using integers, bins scores at inclusive lower boundaries, and selects the smallest cumulative headcount error. Candidate order resolves ties.
+
+The development prompt requested the handoff's task extensions and required that each verifier read its original starting files. The course instruction for written or changed verifiers was \emph{computes the answer with code from the case's input, never with an LLM and never as a hand-typed answer}. The retained Boolean verifier was reused. For each case, the checker accepted the expected output and rejected a one-value mutation. The pilot exposed two incorrect transcription part boundaries. We corrected them and reran the deterministic checks and transcription pilot.
+
+\section*{3. Your Idea and Hypothesis}
+The grading agent reads exams, keys, and submissions. Its model interprets the instructor's rules and can draft rubric criteria from the exam and key. With criterion levels and prior grades or target band counts, a tool calibrates approved weights against that distribution. The scoring tools apply the rules and return scores or write the requested artifact.
+
+We hypothesize that giving Pi these tools reduces uncached input tokens and end-to-end latency while preserving task success. A single tool call can score a batch without transmitting each submission or a new implementation through model context. In transcription, direct copying from source spans removes the need to reproduce PDF text in model-generated tool arguments.
+
+\section*{4. Dataset Design and Variation}
+The Boolean cases exercise malformed syntax, case sensitivity, precedence, equivalent expressions, and multi-edit repairs. Keyword cases cover Unicode, exclusions, blanks, and phrase boundaries. Selection cases include duplicate choices, missing answers, fractional credit, voided items, and penalties large enough to clamp an item score to zero. Calibration cases include ties, empty bands, and exact score boundaries. Transcription cases cover multiple choice, diagram labels, continuations, and a range with no complete question.
+
+Every harness receives the same prompt, inputs, and verifier for each case. Tools consume workspace data and criteria supplied by the model. All transcription cases use one machine-readable exam, so this evaluation covers that extraction workflow. Handwriting and scanned-only documents would require a separate dataset.
+
+\section*{5. Baseline and Fair Comparisons}
+The comparison baseline is the course benchmark's unmodified \href{https://github.com/RUSH-LAB/nanoagent/tree/student-benchmark/benchmark/pi-runner}{Pi runner}. Both harnesses used DeepSeek with the same Nebius provider, reasoning effort, output limit, prompts, and deterministic checks. The comparison uses the first \TrialsPerCase{} runs per case and harness, including the first Pi run from Task 0 and the two variant smoke runs. The commands and second-model configuration patch are beside this report.
+
+\input{comparison.tex}
+
+\section*{6. Harness Modifications}
+The variant retains Pi's loop and adds a system prompt and local stdio MCP tools. Boolean truth tables are bit vectors. A hash-keyed cache reuses subtree evaluations, and a hash set tracks visited expression trees during breadth-first search. Keyword scoring compiles each normalized phrase once and caches scores for identical normalized answers. Multiple-select scoring caches repeated selection sets per question. Calibration counts distinct proficiency vectors and evaluates each vector once per approved weight set. PDF extraction caches the parsed document and its page text within the run, then copies the selected spans by line number.
+
+These cohorts fit in memory, and their verdicts depend on exact matches and counts. Bloom filters, count-min sketches, and count sketches would require exact confirmation before grading. Minwise hashing and locality-sensitive hashing could shortlist similar questions in a larger archive. Consistent hashing addresses distribution across servers, while this tool runs in one sandbox. A Markov model could predict the next page or tool to prefetch, which would need a separate experiment.
+
+\section*{7. Evaluation Metrics}
+The primary metrics are the fraction of runs judged correct, uncached input tokens, and total latency. Correctness detects savings due to omitted work. Subtracting cached input from total input distinguishes fresh context from provider-side reuse. Latency includes model time and local tool calls. We pool trials per task in the comparison table and compute sample standard deviations across trial rounds, each containing one run of every case. Timeouts and provider errors count as failures and contribute their recorded tokens and latency. Provider latency, cache hits, and model tool choice can vary across runs.
+
+\section*{8. Experimental Results}
+\paragraph{Boolean expression grading.}
+The variant passed \LogicalExpressionGradingGradingToolsRight{} runs, compared with \LogicalExpressionGradingPiRight{} for Pi. Mean output fell from \LogicalExpressionGradingPiOutput{} to \LogicalExpressionGradingGradingToolsOutput{} tokens per run, while uncached input increased slightly. Median latency fell from \LogicalExpressionGradingPiMedianLatency{} to \LogicalExpressionGradingGradingToolsMedianLatency{} seconds. The mean is more sensitive to a slow Pi run. The sample standard deviation of round-average latency fell from \LogicalExpressionGradingPiLatencySD{} to \LogicalExpressionGradingGradingToolsLatencySD{} seconds.
+
+\paragraph{Keyword rubric.}
+The variant passed \KeywordRubricGradingToolsRight{} runs, compared with \KeywordRubricPiRight{} for Pi. In the failed runs, the model expanded the instructor's rubric to include unaccented, hyphenated, or plural phrases. The scorer applied those extra alternatives and awarded too much credit. Mean uncached input and latency increased. The traces also show time spent repairing tool arguments.
+
+\paragraph{Exam transcription.}
+The variant reached \TranscribeExamsGradingToolsRight{} correct runs, compared with \TranscribeExamsPiRight{} for Pi. Directly copying selected line spans preserved details such as graph labels that Pi sometimes omitted. Mean latency moved from \TranscribeExamsPiLatency{} to \TranscribeExamsGradingToolsLatency{} seconds. Uncached input increased as the model received extracted text and the additional tool schemas.
+
+\paragraph{Multiple-select partial credit.}
+Both harnesses passed \MultipleSelectPartialCreditPiRight{} runs. Mean latency moved from \MultipleSelectPartialCreditPiLatency{} to \MultipleSelectPartialCreditGradingToolsLatency{} seconds and mean uncached input increased. This task already performed well under Pi with the supplied CSV key and explicit scoring rules.
+
+\paragraph{Rubric weight calibration.}
+Both harnesses passed \RubricWeightCalibrationPiRight{} runs. Mean latency rose from \RubricWeightCalibrationPiLatency{} to \RubricWeightCalibrationGradingToolsLatency{} seconds, and the variant used more uncached input and output tokens. The observed result covers selection among approved candidates. Authoring candidate criteria from a new exam and calibrating from a file of historical percentages were outside the benchmark.
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.77\linewidth]{main_plot.pdf}
+  \caption{Runs right and mean uncached input tokens per run for Pi and its grading-tools variant.}
+\end{figure}
+
+\section*{9. Conclusion}
+The tools improved Boolean grading and transcription, while uncached input increased across the workload. Exact calculation helped when the model needed exhaustive structural search or verbatim extraction. It still depended on the model faithfully translating the instructor's rubric into tool arguments, as the keyword failures showed. The experiment measures the full tool-and-prompt variant, so it cannot isolate the contribution of caching.
+
+\end{document}

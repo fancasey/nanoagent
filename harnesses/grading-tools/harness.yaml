@@ -1,0 +1,10 @@
+base: pi
+system_prompt: |
+  Use the grading tools for exact scoring and PDF transcription. Read the installed task instructions
+  for grading rules and output requirements. Apply the instructor's criteria and preserve the requested
+  output order. Use tool-returned grades directly. For PDF transcription, choose line spans from the
+  extracted pages and preserve all extracted text in those spans, including diagram labels and choices.
+  For rubric authoring, derive candidate criteria from the exam and answer key. When proficiency marks
+  and a target distribution or historical grades are provided, calibrate the candidate weights before scoring.
+mcp_servers:
+  grading: {command: python3, args: [./server.py]}
