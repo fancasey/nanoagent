@@ -1,6 +1,6 @@
 # Pi grading experiment
 
-Read [report.pdf](report.pdf) for the current five tasks. The [historical report](historical-report.pdf) covers earlier experiments. The [case ledger](attempts.csv) contains raw numeric measurements, tool use and the first failure reason. It excludes transcripts and exam content.
+Read [report.pdf](report.pdf) for the current five tasks. The [case ledger](attempts.csv) contains raw numeric measurements, tool use and the first failure reason. It excludes transcripts and exam content.
 
 ## Reproduce
 
@@ -11,7 +11,6 @@ Each harness folder must be tracked by Git for versioning. The benchmark hashes 
 ```bash
 bash install.sh
 uv run ruff check .
-uv run reports/ys121-ru/mechanisms.py
 tasks='tasks=[exam-digitization,noisy-mcq-grading,semantic-open-grading,regents-algebra-grading,regents-ela-grading]'
 ./run.sh sweep "$tasks" 'harnesses=[claude,codex,hermes,pi,dsh]' 'models=[deepseek/deepseek-v4.1-flash-1017,qwen/qwen3.5-flash-02-23]' max_parallel=3
 ./run.sh sweep 'tasks=[exam-digitization]' 'harnesses=[pi,pi-context]' max_parallel=3
@@ -25,19 +24,18 @@ tasks='tasks=[exam-digitization,noisy-mcq-grading,semantic-open-grading,regents-
 ./run.sh sweep 'tasks=[semantic-open-grading]' 'harnesses=[pi-order,pi-lsh]' repeats=3 max_parallel=3
 ./run.sh sweep 'tasks=[exam-digitization,regents-ela-grading]' 'harnesses=[pi,pi-context,pi-context-bloom,pi-context-index]' max_parallel=2
 ./run.sh sweep 'tasks=[semantic-open-grading]' 'harnesses=[pi]' repeats=3 max_parallel=4
-uv run --with matplotlib reports/ys121-ru/draft.py
-uv run --with pypdf==7.3.0 reports/ys121-ru/retrieval.py
-latexmk -cd -pdf -halt-on-error reports/ys121-ru/report.tex
-latexmk -cd -c reports/ys121-ru/report.tex
+uv run --with matplotlib reports/cf57/make_numbers.py
+latexmk -cd -pdf -halt-on-error reports/cf57/report.tex
+latexmk -cd -c reports/cf57/report.tex
 ```
 
-The comparisons use the first model in [report.yaml](report.yaml). [draft.yaml](draft.yaml) defines matched variants and the repeated subset. The previous report's comparison list is unused by this draft. Results require all cases, including failed trials. Times in the CSV are seconds. Input includes cached input, and output includes reasoning where reported. The per-run cost is in USD. Variant calls are recorded by name, including unsuccessful invocations. A blank entry means no added tool call was observed for a variant. Reference harnesses have no added tools. Concurrency changes what the provider can reserve, so sequential reproduction may require a lower max_parallel as credit falls.
+The comparisons use the first model in [report.yaml](report.yaml). The same file defines matched variants and the repeated subset. Results require all cases, including failed trials. Times in the CSV are seconds. Input includes cached input, and output includes reasoning where reported. The per-run cost is in USD. Variant calls are recorded by name, including unsuccessful invocations. A blank entry means no added tool call was observed for a variant. Reference harnesses have no added tools. Concurrency changes what the provider can reserve, so sequential reproduction may require a lower max_parallel as credit falls.
 
-The CPU diagnostic rotates four scoring modes over the same ten rosters. Each iteration writes to a temporary workspace. It checks every resulting file against the course verifier outside the timed section. It also checks the response multiset after grouping. The local timings depend on hardware and load. The draft discusses only this task set, and team coverage needs review before submitting.
+The optional CPU diagnostic (`uv run reports/cf57/mechanisms.py`) rotates four scoring modes over the same ten rosters. Each iteration writes to a temporary workspace. It checks every resulting file against the course verifier outside the timed section. It also checks the response multiset after grouping. The local timings depend on hardware and load. Local timing measurements are excluded from the report.
 
 ## PDF retrieval
 
-The [search ledger](searches.csv) records the original regex calls from pi-context and pi-combined on digitization, plus pi-combined on ELA. The replay reads their transcripts and workspace PDFs using the run IDs in attempts.csv. Run it after generating the case ledger. The new ELA context runs and both indexed variants are excluded from the offline query set to keep the same queries for all comparisons. The separate live comparison uses each harness's first run on each case. The pdf_searches column counts regex calls, excluding direct page selection and previews.
+The [search ledger](searches.csv) records the original regex calls from pi-context and pi-combined on digitization, plus pi-combined on ELA. The replay reads their transcripts and workspace PDFs using the run IDs in attempts.csv. For this separate diagnostic, run `uv run --with pypdf==7.3.0 reports/cf57/retrieval.py` after generating the case ledger. The new ELA context runs and both indexed variants are excluded from the offline query set to keep the same queries for all comparisons. The separate live comparison uses each harness's first run on each case. The pdf_searches column counts regex calls, excluding direct page selection and previews.
 
 Both variants use the task's pinned Python environment and the CPython regex parser. The local scan, inverted index and Bloom screen must return the exact recorded text. A missing match or changed snippet stops the replay. Retained size counts the Python index container and its distinct contents, excluding common PDF bytes, extracted text and temporary allocations. Warm search includes regex analysis, screening, verification and snippet formatting. Construction excludes PDF extraction. The recorded timings depend on hardware and load. Some booklet fonts produce pypdf warnings about optional fontTools support in the original task environment.
 

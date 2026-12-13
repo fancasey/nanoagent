@@ -8,7 +8,7 @@ Tables show mean tokens and tool calls per run, wall time in seconds and total c
 
 The matrix reuses 50 DeepSeek Codex pilot results, including the revised open-response pilot. After a DSH trace decoding failure under Node 24.10.0, the sweep resumed under Node 26.12.1. It retained 28 completed new runs. The recorded cost excludes 16 attempts that produced no result before the restart.
 
-Regenerate this report from the repository root with `uv run --with matplotlib reports/ys121-ru/reference.py`.
+Regenerate this report from the repository root with `uv run --with matplotlib reports/cf57/reference.py`.
 
 ## All tasks
 

@@ -1,5 +1,7 @@
-"""Generate the five-task draft and its run ledger from version-matched runs."""
+"""Build report tables, macros and figure from version-matched outputs.
 
+Run uv run --with matplotlib reports/cf57/make_numbers.py from the project root.
+"""
 import csv
 import json
 import re
@@ -8,15 +10,85 @@ import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from enum import StrEnum
+from pathlib import Path
 from statistics import mean, median
 
 import matplotlib.pyplot as plt
 from omegaconf import MISSING
 from slimconfig import Config, load_config
 
-from make_numbers import HERE, ROOT, ReportConfig, harness_version, plugins, right, stats, tex, why
-from panel_metrics import panel
-from reference import status
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(ROOT / "benchmark"))
+
+import plugins  # noqa: E402
+from run import harness_version  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "tasks/semantic-open-grading/verifiers"))
+import panel  # noqa: E402
+
+
+LATEX_ESCAPES = {
+    **{char: "\\" + char for char in "&%$#_{}"},
+    "\\": r"\textbackslash{}",
+    "~": r"\textasciitilde{}",
+    "^": r"\textasciicircum{}",
+    "<": r"\textless{}",
+    ">": r"\textgreater{}",
+    "→": r"\ensuremath{\to}",
+}
+
+
+def tex(text: str) -> str:
+    text = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", text)
+    text = " ".join(text.split())
+    return " ".join(
+        r"\allowbreak{}".join(
+            "".join(LATEX_ESCAPES.get(char, char) for char in word[start:start + 18])
+            for start in range(0, len(word), 18)
+        )
+        for word in text.split(" ")
+    )
+
+
+def right(result: dict) -> bool:
+    return result["result"]["error"] is None and result["result"]["check"]["correct"]
+
+
+def why(result: dict) -> str:
+    outcome = result["result"]
+    if outcome["error"] is None:
+        return re.sub(r"'[^'\n]+/workspace/([^'\n]+)'", r"'workspace/\1'", outcome["check"]["reason"])
+    error = outcome["error"]
+    message = re.search(r'"message"\s*:\s*("(?:[^"\\]|\\.)*")', error)
+    prefix, _, body = error.partition(": {")
+    if body.startswith(('"error"', '"type":"error"')) and message:
+        return f"{prefix}. {json.loads(message[1])}"
+    return error
+
+
+def stats(results: list[dict]) -> dict[str, float]:
+    """Runs, runs right, mean tokens and seconds per run, and total cost."""
+    tokens = [r["efficiency"]["tokens"] for r in results]
+    seconds = [r["efficiency"]["seconds"]["total"] for r in results]
+    return {
+        "runs": len(results),
+        "right": sum(map(right, results)),
+        "input": mean(t["input"] for t in tokens),
+        "cached": mean(t["cached_input"] for t in tokens),
+        "output": mean(t["output"] for t in tokens),
+        "seconds": mean(seconds),
+        "median_seconds": median(seconds),
+        "cost": sum(r["efficiency"]["cost_usd"] for r in results),
+    }
+
+
+
+
+def status(result):
+    if result["result"]["error"] is not None:
+        return "error"
+    return "pass" if right(result) else "incorrect"
 
 
 class Task(StrEnum):
@@ -28,7 +100,11 @@ class Task(StrEnum):
 
 
 @dataclass
-class Experiment(Config):
+class ReportConfig(Config):
+    tasks: list[str] = MISSING
+    models: list[str] = MISSING
+    harnesses: list[str] = MISSING
+    repeats: int = MISSING
     variants: dict[Task, list[str]] = MISSING
     stability: dict[Task, list[str]] = MISSING
 
@@ -36,12 +112,15 @@ class Experiment(Config):
 LABELS = dict(zip(Task, ["Digitization", "Noisy MCQ", "Open responses", "Algebra II", "ELA"], strict=True))
 
 
-def collect(report, plan):
-    if set(report.tasks) != set(plan.variants):
+def collect(report, *, references_only=False):
+    if set(report.tasks) != set(report.variants):
         raise ValueError("Task coverage differs from report.yaml")
     version = plugins.benchmark_version()
     hashes = {t: plugins.task_code_hash(t) for t in report.tasks}
-    versions = {h: harness_version(h) for h in set(report.harnesses).union(*plan.variants.values())}
+    harnesses = set(report.harnesses)
+    if not references_only:
+        harnesses.update(*report.variants.values())
+    versions = {h: harness_version(h) for h in harnesses}
     found = defaultdict(list)
     for path in sorted((ROOT / "outputs").glob("*/result.json")):
         result = json.loads(path.read_text())
@@ -54,9 +133,10 @@ def collect(report, plan):
     for task in report.tasks:
         cases = [case.id for case in plugins.use_cases(task)]
         for model in report.models:
-            variants = plan.variants[task] if model == report.models[0] else []
+            primary = not references_only and model == report.models[0]
+            variants = report.variants[task] if primary else []
             for harness in report.harnesses + variants:
-                repeats = report.repeats if model == report.models[0] and harness in plan.stability.get(task, []) else 1
+                repeats = report.repeats if primary and harness in report.stability.get(task, []) else 1
                 packets = []
                 for case in cases:
                     key = task, model, harness, case
@@ -214,11 +294,11 @@ def plot(groups, report):
         ax.tick_params(length=0, labelsize=9)
     axes[0].invert_yaxis()
     fig.tight_layout()
-    fig.savefig(HERE / "ratios.pdf")
+    fig.savefig(HERE / "main_plot.pdf")
 
 
-def main(report, plan):
-    groups = collect(report, plan)
+def main(report):
+    groups = collect(report)
     ledger(groups)
     primary, second = report.models
     model_names = {primary: "DeepSeek", second: "Qwen"}
@@ -240,7 +320,12 @@ def main(report, plan):
         define(label + "Paired", paired[i])
     define("Gained", sum(right(b) and not right(a) for a, b in zip(pi, combined, strict=True)))
     define("Lost", sum(right(a) and not right(b) for a, b in zip(pi, combined, strict=True)))
-    define("ReferenceCount", sum(len(trials[0]) for (_, _, h), trials in groups.items() if h in report.harnesses))
+    refs = [r for (_, _, h), trials in groups.items() if h in report.harnesses for r in trials[0]]
+    define("ReferenceCount", len(refs))
+    for label, outcome in [("Passed", "pass"), ("Failed", "incorrect"), ("Errors", "error")]:
+        define("Reference" + label, sum(status(r) == outcome for r in refs))
+    define("ReferenceCost", f"{stats(refs)['cost']:.2f}")
+    define("TrialCount", len(groups[Task.CHOICES, primary, "pi"]))
     extra = [r for (_, _, h), trials in groups.items() for trial in trials[int(h in report.harnesses):] for r in trial]
     define("ExtraCount", len(extra))
     define("ExtraCost", f"{stats(extra)['cost']:.2f}")
@@ -256,11 +341,11 @@ def main(report, plan):
             for h in report.harnesses:
                 tables[name].append(metrics(h, groups[t, m, h][0]))
         tables["results"].append(heading)
-        if t in plan.stability:
+        if t in report.stability:
             tables["pooled"].append(heading)
         baseline = groups[t, primary, "pi"]
         tables["baseline"].append(metrics(task, baseline[0]))
-        for h in ["pi", *plan.variants[t]]:
+        for h in ["pi", *report.variants[t]]:
             trials = groups[t, primary, h]
             results = trials[0]
             tables["results"].append(metrics(h, results))
@@ -280,7 +365,11 @@ def main(report, plan):
             if h != "pi":
                 tables["changes"].append(line(task, h, *reductions(baseline[:1], trials[:1])))
                 if len(trials) > 1 and len(baseline) == len(trials):
-                    tables["controls"].append(line(task, "pi", h, *reductions(baseline, trials)))
+                    saved = reductions(baseline, trials)
+                    tables["controls"].append(line(task, "pi", h, *saved))
+                    if h == "pi-direct":
+                        define("DirectInput", saved[0])
+                        define("DirectTime", saved[4])
                 if h in baselines:
                     control = baselines[h]
                     tables["controls"].append(line(task, control, h,
@@ -311,11 +400,27 @@ def main(report, plan):
             for i, r in bad:
                 reason = why(r).encode("ascii", "backslashreplace").decode()
                 tables["failures"].append(r"\noindent " + r["run"]["case"] + f"/{i} " + status(r) + ". " + tex(reason) + r"\par")
+    sweep = ["./run.sh sweep"]
+    for name in ("tasks", "harnesses", "models"):
+        sweep.append(f"'{name}=[{','.join(getattr(report, name))}]'")
+    tables["task0"] = [
+        r"\topic{Reference sweep}",
+        r"\begin{scriptsize}\begin{verbatim}",
+        (" " + chr(92) + "\n  ").join(sweep),
+        r"\end{verbatim}\end{scriptsize}",
+    ]
+    for key, model in [("references", primary), ("qwen", second)]:
+        tables["task0"].extend([
+            r"\clearpage\subsection*{Task 0 reference results for " + model_names[model] + "}",
+            r"{\small\texttt{" + tex(model) + r"}. First current attempt per case. Each pair shows means and medians. "
+            r"Input includes cached tokens. Calls count tool uses. Seconds and cents are per attempt. "
+            r"USD is total cost. Errors count as failures. See Appendix B for reasons.}",
+            r"{\scriptsize\metrics{" + key + "}}",
+        ])
     for name, rows in tables.items():
-        (HERE / f"draft-{name}.tex").write_text("\n".join(rows) + "\n")
+        (HERE / f"{name}.tex").write_text("\n".join(rows) + "\n")
     plot(groups, report)
 
 
 if __name__ == "__main__":
-    main(load_config(ReportConfig, [str(HERE / "report.yaml")]),
-         load_config(Experiment, [str(HERE / "draft.yaml"), *sys.argv[1:]]))
+    main(load_config(ReportConfig, [str(HERE / "report.yaml"), *sys.argv[1:]]))

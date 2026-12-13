@@ -22,7 +22,7 @@ A score passes if it equals the nearest integer to the five-vote mean or at leas
 
 Offline checks covered each possible level for all 250 scored criteria. They accepted 401 of 1,000 possible choices and rejected 599, with a single accepted score for every unanimous decision. These counts measure the rule, not model performance.
 
-Use only the revised runs for this task in Task 0. Run `uv run reports/ys121-ru/panel_metrics.py` on complete new runs to report both exact and accepted agreement, absolute error, bias, tokens and time per response. Do not attribute changes in packet success solely to calibration because both packet composition and scoring changed.
+Use only the revised runs for this task in Task 0. Run `uv run reports/cf57/panel_metrics.py` on complete new runs to report both exact and accepted agreement, absolute error, bias, tokens and time per response. Do not attribute changes in packet success solely to calibration because both packet composition and scoring changed.
 
 ## Digitization revision
 
@@ -44,8 +44,8 @@ Cases 002, 003, 006, 007 and 010 require the supplied proof tool’s exact PDF o
 Run from the repository root with dependencies installed. Git must track the task files for hashing. Regents PDFs are excluded from Git. Setup verifies the grading [booklets](fetch_ela.py) and [digitization inputs](prepare_digitization.py), including the ELA excerpt. The first setup downloads missing sources. Subsequent runs can use the verified cache. The stock checker accepts five cases. The commands below extend only the expected IDs in memory, following the ten-case requirement in the [announcement](../../announcement/final-project.md).
 
 ```bash
-uv run reports/ys121-ru/fetch_ela.py
-uv run reports/ys121-ru/prepare_digitization.py
+uv run reports/cf57/fetch_ela.py
+uv run reports/cf57/prepare_digitization.py
 uv run ruff check .
 uv run python - <<'PY'
 import re
@@ -55,7 +55,7 @@ sys.path.insert(0, "benchmark")
 import check, plugins
 
 check.CASES = [f"{i:03}" for i in range(1, 11)]
-record = Path("reports/ys121-ru/tasks.md").read_text()
+record = Path("reports/cf57/tasks.md").read_text()
 versions = dict(re.findall(r"^\| ([a-z-]+) \| ([0-9a-f]{8}) \|", record, re.M))
 if len(versions) != 5:
     raise ValueError("Expected five frozen task versions")
@@ -93,7 +93,7 @@ Codex 0.167.0 with DeepSeek V4.1 Flash 1017 completed all ten cases of version `
 
 ```bash
 ./run.sh sweep 'tasks=[semantic-open-grading]' 'harnesses=[codex]' max_parallel=3 repeats=1
-uv run reports/ys121-ru/panel_metrics.py
+uv run reports/cf57/panel_metrics.py
 ```
 
 For an exploratory comparison, filter the earlier predictions by response ID to the 50 answers still graded and apply the revised acceptance rule to both sets. This excludes traversal and recursion from both denominators.

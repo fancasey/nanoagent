@@ -6,14 +6,8 @@ from statistics import mean
 
 from slimconfig import load_config
 
-from make_numbers import HERE, ReportConfig, right, runs, short, stats, why
+from make_numbers import HERE, ReportConfig, collect, right, stats, status, why
 from panel_metrics import table as panel_table
-
-
-def status(result):
-    if result["result"]["error"] is not None:
-        return "error"
-    return "pass" if right(result) else "incorrect"
 
 
 def table(config, grouped, tasks):
@@ -28,14 +22,17 @@ def table(config, grouped, tasks):
             errors = sum(status(r) == "error" for r in results)
             tools = mean(r["efficiency"]["tool_calls"] for r in results)
             lines.append(
-                f"| {short(model)} | {harness} | {s['right']}/{s['runs']} | {s['runs'] - s['right'] - errors} | {errors} | "
+                f"| {model.split('/')[-1]} | {harness} | {s['right']}/{s['runs']} | {s['runs'] - s['right'] - errors} | {errors} | "
                 f"{s['input']:,.0f} | {s['cached']:,.0f} | {s['output']:,.0f} | {tools:.1f} | {s['seconds']:.1f} | {s['median_seconds']:.1f} | {s['cost']:.3f} |"
             )
     return lines
 
 
 def main(config):
-    grouped = runs(config)
+    grouped = {
+        (task, harness, model): trials[0]
+        for (task, model, harness), trials in collect(config, references_only=True).items()
+    }
     results = [r for group in grouped.values() for r in group]
     s = stats(results)
     errors = sum(status(r) == "error" for r in results)
@@ -55,7 +52,7 @@ def main(config):
         "After a DSH trace decoding failure under Node 24.10.0, the sweep resumed under Node 26.12.1. "
         "It retained 28 completed new runs. The recorded cost excludes 16 attempts that produced no result before the restart.",
         "",
-        "Regenerate this report from the repository root with `uv run --with matplotlib reports/ys121-ru/reference.py`.",
+        "Regenerate this report from the repository root with `uv run --with matplotlib reports/cf57/reference.py`.",
         "",
         "## All tasks",
         "",

@@ -1,4 +1,12 @@
-_ > draft.Experiment:
+_ > make_numbers.ReportConfig:
+
+# Your tasks, each team member's own 5 (Step 3 of the announcement), as named in tasks/.
+tasks: [exam-digitization, noisy-mcq-grading, semantic-open-grading, regents-algebra-grading, regents-ela-grading]
+# The models of your runs, as named in benchmark/config.yaml; the figure shows the first.
+models: [deepseek/deepseek-v4.1-flash-1017, qwen/qwen3.5-flash-02-23]
+# The harnesses of your runs: the reference harnesses for Task 0, then your own.
+harnesses: [claude, codex, hermes, pi, dsh]
+repeats: 3
 # The primary comparison uses the earliest current run of every case.
 variants:
   exam-digitization: [pi-context, pi-context-index, pi-context-bloom, pi-combined]

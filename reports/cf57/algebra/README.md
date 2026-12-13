@@ -11,7 +11,7 @@ The [NYSED Algebra II archive](https://www.nysedregents.org/algebratwo/) publish
 Keep the original filenames under `.cache/regents/YYYY-MM/algebra-ii/scoring/`. Run from the repository root.
 
 ```sh
-uv run reports/ys121-ru/algebra/prepare.py
+uv run reports/cf57/algebra/prepare.py
 ```
 
 The script renders the response area above the printed score divider, joins continuation pages to their first page, and builds a local archive in `.cache/regents-prepared/algebra/`. Its source page numbers and references are private to preparation. Only lettered PNGs in a different order, general marking rules and the item rubric go to the model. Each scan is a raster with no hidden PDF text. The task requires image input.
