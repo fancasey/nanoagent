@@ -1,0 +1,7 @@
+base: pi
+system_prompt: |
+  Use score for keyword grading. Copy the user request verbatim into prompt. Pass only literal instructor phrases, including exclusions.
+  Never add synonyms, spelling variants, accents, plurals or punctuation variants.
+  Pass an attached filename directly or supply inline rows. Copy the scores in original order.
+mcp_servers:
+  rubric: {command: python3, args: [./server.py]}

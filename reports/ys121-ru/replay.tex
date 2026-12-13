@@ -1,0 +1,38 @@
+\newcommand{\GuardTime}{129}
+\newcommand{\LiteralRight}{30/30}
+\newcommand{\Changed}{3}
+\newcommand{\Fixed}{3}
+\newcommand{\Harmed}{0}
+\newcommand{\ReplayRight}{27/30}
+\newcommand{\ReplayRows}{144}
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+& \multicolumn{2}{c}{Recorded} & \multicolumn{2}{c}{Ten copies per answer} \\
+Scoring strategy & Searches & $\mu$s/call & Searches & $\mu$s/call \\\midrule
+Direct & 1,097 & 87 & 10,970 & 749 \\
+Exact cache & 1,097 & 115 & 1,097 & 152 \\
+Bloom before cache & 1,097 & 93 & 1,097 & 162 \\
+Cache + word set & 440 & 80 & 440 & 118 \\
+Cache + Bloom & 440 & 122 & 440 & 163 \\
+Cache + shuffle & 1,097 & 97 & 1,097 & 145 \\
+Cache + LSH & 1,097 & 157 & 1,097 & 967 \\
+Ordered span reuse & 1,067 & 97 & 1,067 & 133 \\
+LSH + span reuse & 1,049 & 169 & 1,097 & 949 \\
+LSH + reuse + Bloom & 392 & 198 & 440 & 986 \\
+\bottomrule\end{tabular}\end{center}
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+& \multicolumn{2}{c}{Recorded} & \multicolumn{2}{c}{Ten copies per answer} \\
+Encoding & Bytes & $\mu$s/call & Bytes & $\mu$s/call \\\midrule
+Full rows & 11,110 & 7 & 115,012 & 67 \\
+Delta, original order & 11,214 & 372 & 116,139 & 3671 \\
+Delta, shuffled & 11,221 & 359 & 105,747 & 3568 \\
+Delta, LSH & 11,089 & 451 & 70,774 & 3046 \\
+Exact dictionary & 11,488 & 6 & 32,869 & 23 \\
+\bottomrule\end{tabular}\end{center}
+\newcommand{\FullBytes}{11,049}
+\newcommand{\FullTime}{11}
+\newcommand{\FilteredBytes}{10,854}
+\newcommand{\FilteredTime}{91}
+\newcommand{\LongFullBytes}{157,923}
+\newcommand{\LongFullTime}{60}
+\newcommand{\LongFilteredBytes}{16,735}
+\newcommand{\LongFilteredTime}{763}

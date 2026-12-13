@@ -111,7 +111,7 @@ def why(result: dict) -> str:
     error = outcome["error"]
     message = re.search(r'"message"\s*:\s*("(?:[^"\\]|\\.)*")', error)
     prefix, _, body = error.partition(": {")
-    if body.startswith('"error"') and message:
+    if body.startswith(('"error"', '"type":"error"')) and message:
         return f"{prefix}. {json.loads(message[1])}"
     return error
 

@@ -1,91 +1,626 @@
-% The final report. Copy this folder to reports/<NetID>/, fill in report.yaml, then from the repo's top:
-%   uv run --with matplotlib reports/<NetID>/make_numbers.py    (writes numbers.tex, task0.tex, main_plot.pdf)
-%   cd reports/<NetID> && latexmk -pdf report.tex               (writes report.pdf)
-% Every number in the text is a macro from numbers.tex: never type one by hand.
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{hyperref}
-\input{numbers.tex}
-
-\title{Exact Tools for Exam Grading}
-\author{Team NetIDs\\ \texttt{ys121-ru}}
-\date{}
-
+\usepackage[letterpaper,margin=0.84in]{geometry}
+\usepackage{booktabs,graphicx,tabularx,xcolor,hyperref}
+\definecolor{ink}{HTML}{193549}
+\definecolor{teal}{HTML}{11665F}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Reducing repeated work in exam grading}}
+\input{draft-numbers}
+\input{draft-local}
+\input{draft-search}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\heading}[1]{\section*{\color{ink}#1}}
+\newcommand{\topic}[1]{\textcolor{teal}{\textbf{#1}}\enspace}
+\newcommand{\metrics}[2][Harness]{\begin{center}\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
+\toprule
+#1 & Pass & \% & Err & Input & Cached & Output & Calls & Sec & Cents & USD\\\midrule
+\rowsinput #2.tex
+\bottomrule
+\end{tabular*}\end{center}}
+\makeatletter
+\let\rowsinput\@@input
+\makeatother
 \begin{document}
-\maketitle
+{\small\color{teal}\bfseries EXPERIMENTAL REPORT}\par
+{\LARGE\color{ink}\bfseries Reducing repeated work in exam grading}\par
+\texttt{cf57} \quad\texttt{ys121}\hfill Pi and DeepSeek V4.1 Flash
 
-\section*{0. Explore and Evaluate the Benchmark (Task 0)}
-% The reference harnesses on your tasks (5 per team member) on two or more models, with the sweep commands; what succeeds, what fails and why.
-Each table reports mean cached input tokens, total input tokens, output tokens, and end-to-end latency per run. The Right column counts verifier passes out of all runs. The list below each table records every failed run, including provider and harness errors. The reference matrix contains \TotalRuns{} runs and cost \$\TotalCost{}.
+\heading{0. Explore and Evaluate the Benchmark (Task 0)}
+We ran the five reference harnesses on the same five tasks with DeepSeek V4.1
+Flash 1017 through Nebius and Qwen 3.5 Flash 02-23 through Alibaba. The tables
+report the first eligible attempt per case. The failure summary describes
+the first recorded verifier mismatch or execution error. Appendix B preserves the case-level messages.
 
-{\raggedright We ran all reference harnesses with the same task versions on
-\path{deepseek/deepseek-v4.1-flash-1017} (Nebius) and
-\path{qwen/qwen3.5-flash-02-23} (Alibaba). The sweep reused the Codex pilot
-runs on the final cases. The task and model lists are in \texttt{report.yaml}.\par}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{0.15\linewidth}XX@{}}
+\toprule Task & DeepSeek & Qwen \\ \midrule
+Digitization & Every reference attempt passed. & Missing question banks,
+source text or label mismatches, and incomplete reading-page lists. Two runs
+stopped on a chunking exception or runner parse error. \\
+Noisy MCQ & Several rosters awarded credit where the key required zero,
+including cases 003, 006 and 007. & Wrong marks, malformed CSV headers and
+missing CSVs. One Codex run stopped on a parse error. \\
+Open responses & No packet passed. Criterion marks fell outside the
+panel's accepted levels. See \hyperlink{open-response-agreement}{Appendix A for mark-level agreement}. & No packet passed. Criterion disagreements
+and missing or malformed CSVs. Two Codex runs stopped on parse errors. \\
+Algebra II & In all 37 failing attempts the first mismatched award
+was higher than the official score. & Missing answer blocks and credit
+mismatches in both directions. One request was rejected for an empty tool name. \\
+ELA & Level disagreements, often one level too low. Some outputs
+failed at the histogram line. & Missing or incomplete grading blocks, wrong
+levels and format mismatches. Execution errors included a timeout, request
+rejections and runner parse errors. \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
-\input{task0.tex}
+Of \ReferenceCount{} recorded attempts, 124 passed, 365 failed verification,
+and 11 ended in execution errors, all on the Qwen route. These counts describe
+the tested model, provider and harness combinations. We use DeepSeek for the
+modification experiments because it completed all reference attempts and
+let us measure efficiency on structured tasks with strong baseline accuracy.
 
-\section*{1. Task Selection}
-The tasks cover exam intake, rubric calibration, and grading. The transcription task extracts complete questions and their separate parts from page ranges in a printed exam. The calibration task applies approved weight sets to the same proficiency marks and selects the set whose grade distribution best fits a reference cohort or target.
+\newpage
+\subsection*{Task 0 reference results for DeepSeek}
+{\small \texttt{deepseek-v4.1-flash-1017} through Nebius. First current attempt per case.
+Read each harness as mean followed by median. Cents are per attempt and USD is total cost.
+Errors count as failures. See Appendix B for failure reasons and
+\hyperlink{open-response-agreement}{Appendix A for open-response mark agreement.}}
+{\scriptsize\metrics{draft-references}}
 
-The grading tasks require different kinds of evidence. Boolean-expression grading checks semantic equivalence and finds the minimum structural repair of a wrong expression. Keyword grading looks for exact normalized evidence in free-text responses, including required and excluded phrases. Multiple-select grading assigns credit from keyed options, wrong-option penalties, and void decisions. Each task can expose time and context spent writing grading code or rereading source documents.
+\newpage
+\subsection*{Task 0 reference results for Qwen}
+{\small \texttt{qwen3.5-flash-02-23} through Alibaba. First current attempt per case.
+Each pair shows means and medians. Input includes cached tokens. Calls count tool uses.
+Sec measures wall time. Cents are per attempt and USD is total cost.
+See \hyperlink{open-response-agreement}{Appendix A for open-response mark agreement.}}
+{\scriptsize\metrics{draft-qwen}}
 
-\section*{2. Task Validation}
-The Boolean verifier loads the key and responses, parses case-sensitive expressions with the specified precedence, and enumerates truth assignments. For each readable mismatch, breadth-first traversal enumerates all permitted one-edit neighbors at successive distances. A visited set preserves the minimum distance when a repair yields a semantically equivalent expression with a different tree.
+\clearpage
+\heading{Problem Statement}
+We study automatic grading when student answers and exam materials have
+limited structure. In a clean multiple-choice export, grading is a lookup
+against an answer key. In practice, a student may type an option in their
+own format, cross out an earlier answer, or explain a solution by hand.
+The grader must first identify the evidence and then decide how the scoring
+rules apply. Some of those decisions are fully specified, while others
+require interpreting reasoning, diagrams or writing against a rubric. We ask
+which parts of this workflow an agent can delegate or retrieve selectively to
+save time and model input while preserving the quality of the final grades.
 
-The keyword verifier performs Unicode NFKC normalization, full case folding, and whitespace collapse before checking phrase boundaries. It counts each satisfied group once and compares ordered scores as plain decimals. The transcription verifier opens the original PDF using each case's attachment mapping. Printed question locations and part starts identify complete questions and partition their text. It compares the full prompt, ordered parts, and source pages, allowing formatting whitespace.
+\heading{1. Task Selection}
 
-The multiple-select verifier derives scores from the CSV key and export. It deduplicates selections, omits void items, clamps each item score to zero, and rounds the exact total at output. The calibration verifier evaluates approved weights using integers, bins scores at inclusive lower boundaries, and selects the smallest cumulative headcount error. Candidate order resolves ties.
+\topic{Exam digitization}
+The agent turns selected questions from MIT probability exams and Regents
+materials into a structured question bank. It records item labels, full
+question text, part labels and physical page numbers. Some cases require
+correcting an OCR draft, linking a reading passage or exporting source pages
+to preserve diagrams. This task isolates the evidence-gathering stage of the
+grading workflow. It tests whether selective retrieval can reduce reading
+without losing a continuation, a shared stimulus or a visual needed downstream.
 
-The development prompt requested the handoff's task extensions and required that each verifier read its original starting files. The course instruction for written or changed verifiers was \emph{computes the answer with code from the case's input, never with an LLM and never as a hand-typed answer}. The retained Boolean verifier was reused. For each case, the checker accepted the expected output and rejected a one-value mutation. The pilot exposed two incorrect transcription part boundaries. We corrected them and reran the deterministic checks and transcription pilot.
+\topic{Noisy multiple-choice grading}
+The agent reads the printed exam, answer key and roster, then returns one
+mark per response in the original roster order. Students may submit a
+letter, a position, the option's wording, a misspelling or a revised
+selection. Conflicting labels and wording earn zero. This tests whether a
+local scorer can recover choices reliably from messy text and whether exact
+caching or Bloom screening helps when submissions repeat or nearly match an
+option.
 
-\section*{3. Your Idea and Hypothesis}
-The grading agent reads exams, keys, and submissions. Its model interprets the instructor's rules and can draft rubric criteria from the exam and key. With criterion levels and prior grades or target band counts, a tool calibrates approved weights against that distribution. The scoring tools apply the rules and return scores or write the requested artifact.
+\topic{Semantic open-response grading}
+The agent reviews marked calibration examples, then uses each computer
+science question's own rubric and model answer to assign five criterion
+scores per student response. A correct conclusion may still lack a required
+reasoning step. Withheld panel ratings define the accepted scores. Because
+the answers are already typed, the task isolates rubric judgment from
+handwriting recognition. It tests whether packaging answers together or
+grouping similar answers reduces repeated model work while preserving
+agreement with the panel.
 
-We hypothesize that giving Pi these tools reduces uncached input tokens and end-to-end latency while preserving task success. A single tool call can score a batch without transmitting each submission or a new implementation through model context. In transcription, direct copying from source spans removes the need to reproduce PDF text in model-generated tool arguments.
+\topic{Regents Algebra II grading}
+The agent reads handwritten work alongside the general scoring rules and the
+item-specific rubric. It must follow each student's work across pages,
+interpret equations and graph marks, assign raw partial credit and total
+the awards for the packet. This tests how well the agent can recover
+mathematical evidence from images and apply precise partial-credit rules
+to incomplete or alternative methods.
 
-\section*{4. Dataset Design and Variation}
-The Boolean cases exercise malformed syntax, case sensitivity, precedence, equivalent expressions, and multi-edit repairs. Keyword cases cover Unicode, exclusions, blanks, and phrase boundaries. Selection cases include duplicate choices, missing answers, fractional credit, voided items, and penalties large enough to clamp an item score to zero. Calibration cases include ties, empty bands, and exact score boundaries. Transcription cases cover multiple choice, diagram labels, continuations, and a range with no complete question.
+\topic{Regents English Language Arts grading}
+The agent locates the relevant prompt and readings in the exam booklet,
+reviews the rubric and handwritten responses, then assigns an official-scale
+level to each argument essay or text analysis. It also reports the count
+at every level for each writing part. This tests selective reading in a
+long booklet and holistic rubric judgment on handwriting. The per-paper
+levels and histogram also show whether a packet fails on scoring or on
+assembling the required report.
 
-Every harness receives the same prompt, inputs, and verifier for each case. Tools consume workspace data and criteria supplied by the model. All transcription cases use one machine-readable exam, so this evaluation covers that extraction workflow. Handwriting and scanned-only documents would require a separate dataset.
+\clearpage
+\heading{2. Task Validation}
+Each verifier runs offline. We built the reference from the original exam
+and answer key, the source document, or withheld human ratings, depending
+on the task. Code derives the expected output from those inputs and checks
+the submitted file or final answer block. No model participates in the verdict.
 
-\section*{5. Baseline and Fair Comparisons}
-The comparison baseline is the course benchmark's unmodified \href{https://github.com/RUSH-LAB/nanoagent/tree/student-benchmark/benchmark/pi-runner}{Pi runner}. Both harnesses used DeepSeek with the same Nebius provider, reasoning effort, output limit, prompts, and deterministic checks. The comparison uses the first \TrialsPerCase{} runs per case and harness, including the first Pi run from Task 0 and the two variant smoke runs. The commands and second-model configuration patch are beside this report.
+\topic{Exam digitization}
+We annotated the physical page and line spans for each requested item.
+The reference builder extracts those spans from the source PDFs in order,
+joins text across page breaks, and derives item labels and top-level part
+letters. The scan case applies four explicit corrections checked against
+the image. The checker compares the whole ordered JSON bank, including
+its fields and page references. It normalizes canonical Unicode composition
+and whitespace before comparing text, while preserving punctuation and math.
 
-\input{comparison.tex}
+For proof cases, it exports the required source pages from the reference
+bank and compares the submitted PDF byte for byte. This checks diagrams and
+tables even when they contain no extractable text. The ELA reading case
+checks both the page references and the bytes of the linked source.
+We checked that the proof pages rendered
+identically to the originals and that missing proofs and altered graphics
+failed verification.
 
-\section*{6. Harness Modifications}
-The variant retains Pi's loop and adds a system prompt and local stdio MCP tools. Boolean truth tables are bit vectors. A hash-keyed cache reuses subtree evaluations, and a hash set tracks visited expression trees during breadth-first search. Keyword scoring compiles each normalized phrase once and caches scores for identical normalized answers. Multiple-select scoring caches repeated selection sets per question. Calibration counts distinct proficiency vectors and evaluates each vector once per approved weight set. PDF extraction caches the parsed document and its page text within the run, then copies the selected spans by line number.
+\topic{Noisy multiple-choice grading}
+We wrote the verifier separately from the harness scorer. It parses the
+printed options, answer key and original roster, then resolves each cell
+after normalizing it and taking the text after the last \texttt{final:}
+marker. It recognizes letters and positions, checks exact wording first,
+then tries the allowed single edit within an eligible word. A wording match
+must identify one choice and agree with any supplied label prefix. The
+verifier awards credit only if that choice matches the key.
 
-These cohorts fit in memory, and their verdicts depend on exact matches and counts. Bloom filters, count-min sketches, and count sketches would require exact confirmation before grading. Minwise hashing and locality-sensitive hashing could shortlist similar questions in a larger archive. Consistent hashing addresses distribution across servers, while this tool runs in one sandbox. A Markov model could predict the next page or tool to prefetch, which would need a separate experiment.
+It compares every parsed CSV field, including the header, IDs and marks,
+in roster order and checks the row count. Thus missing or extra rows and
+columns, reordered students and incorrect marks all fail. Every cell has a deterministic target under the task rules.
 
-\section*{7. Evaluation Metrics}
-The primary metrics are the fraction of runs judged correct, uncached input tokens, and total latency. Correctness detects savings due to omitted work. Subtracting cached input from total input distinguishes fresh context from provider-side reuse. Latency includes model time and local tool calls. We pool trials per task in the comparison table and compute sample standard deviations across trial rounds, each containing one run of every case. Timeouts and provider errors count as failures and contribute their recorded tokens and latency. Provider latency, cache hits, and model tool choice can vary across runs.
+\topic{Semantic open-response grading}
+We joined withheld human ratings to response IDs and rubric criteria.
+We supplied marked calibration examples. A level qualifies if it equals the rounded mean or at least two
+of the five raters chose it. With votes of 2, 2, 3, 3 and 4, the checker
+accepts 2 and 3.
 
-\section*{8. Experimental Results}
-\paragraph{Boolean expression grading.}
-The variant passed \LogicalExpressionGradingGradingToolsRight{} runs, compared with \LogicalExpressionGradingPiRight{} for Pi. Mean output fell from \LogicalExpressionGradingPiOutput{} to \LogicalExpressionGradingGradingToolsOutput{} tokens per run, while uncached input increased slightly. Median latency fell from \LogicalExpressionGradingPiMedianLatency{} to \LogicalExpressionGradingGradingToolsMedianLatency{} seconds. The mean is more sensitive to a slow Pi run. The sample standard deviation of round-average latency fell from \LogicalExpressionGradingPiLatencySD{} to \LogicalExpressionGradingGradingToolsLatencySD{} seconds.
+The checker enforces the header, roster order and length, and five scores
+of 1 through 4 per response. It tests each mark against its own acceptance
+set. We enumerated all four possible levels for each of the 250 scored
+criteria and confirmed that unanimous ratings admitted exactly one level.
+For the benchmark's mutation check, the reference uses the highest accepted
+level per cell so that an increment moves outside the acceptance set.
 
-\paragraph{Keyword rubric.}
-The variant passed \KeywordRubricGradingToolsRight{} runs, compared with \KeywordRubricPiRight{} for Pi. In the failed runs, the model expanded the instructor's rubric to include unaccented, hyphenated, or plural phrases. The scorer applied those extra alternatives and awarded too much credit. Mean uncached input and latency increased. The traces also show time spent repairing tool arguments.
+\clearpage
+\topic{Regents Algebra II grading}
+We paired the practice papers with NYSED's published awards when preparing
+the blinded scans. The verifier groups the original attached scans by
+paper letter and hashes the ordered page bytes with SHA-256 to look up the
+award. This ties the grade to the exact scan, including continuation pages,
+even when paper letters change between packets. The verifier recomputes
+the total and compares the nonblank lines of the last complete answer block
+in the final assistant message with the expected lines in order. A missing
+or repeated paper, incorrect award, or wrong total fails the comparison.
 
-\paragraph{Exam transcription.}
-The variant reached \TranscribeExamsGradingToolsRight{} correct runs, compared with \TranscribeExamsPiRight{} for Pi. Directly copying selected line spans preserved details such as graph labels that Pi sometimes omitted. Mean latency moved from \TranscribeExamsPiLatency{} to \TranscribeExamsGradingToolsLatency{} seconds. Uncached input increased as the model received extracted text and the additional tool schemas.
+\topic{Regents English Language Arts grading}
+We recorded official levels from the scoring commentary in a verifier-only
+file. The verifier derives the packet roster from the first-page filenames
+and requires the annotation IDs to match it exactly. It builds the ordered
+score lines and computes the histogram separately for argument and text
+analysis, including levels with zero papers. It normalizes whitespace
+within each line of the final answer block and compares every line.
+This catches wrong levels whose errors cancel in the histogram, and catches
+a malformed histogram even when the individual levels are correct.
 
-\paragraph{Multiple-select partial credit.}
-Both harnesses passed \MultipleSelectPartialCreditPiRight{} runs. Mean latency moved from \MultipleSelectPartialCreditPiLatency{} to \MultipleSelectPartialCreditGradingToolsLatency{} seconds and mean uncached input increased. This task already performed well under Pi with the supplied CSV key and explicit scoring rules.
+\topic{Checks across all five tasks}
+We ran the benchmark's offline checker on all ten cases per task by
+extending its case ID list in memory. All 50 constructed valid submissions
+passed and all 50 single-value mutations failed. These checks exercise both
+acceptance and rejection for every case. Full content comparisons
+and per-cell acceptance sets cover the required fields, scores and counts.
+The verdicts depend on the case annotations being accurate and correctly
+aligned with their source documents or human ratings.
 
-\paragraph{Rubric weight calibration.}
-Both harnesses passed \RubricWeightCalibrationPiRight{} runs. Mean latency rose from \RubricWeightCalibrationPiLatency{} to \RubricWeightCalibrationGradingToolsLatency{} seconds, and the variant used more uncached input and output tokens. The observed result covers selection among approved candidates. Authoring candidate criteria from a new exam and calibrating from a file of historical percentages were outside the benchmark.
-\begin{figure}[ht]
-  \centering
-  \includegraphics[width=0.77\linewidth]{main_plot.pdf}
-  \caption{Runs right and mean uncached input tokens per run for Pi and its grading-tools variant.}
-\end{figure}
+\topic{Development prompts}
+These excerpts from our development chats shaped the verifier requirements.
 
-\section*{9. Conclusion}
-The tools improved Boolean grading and transcription, while uncached input increased across the workload. Exact calculation helped when the model needed exhaustive structural search or verbatim extraction. It still depended on the model faithfully translating the instructor's rubric into tool arguments, as the keyword failures showed. The experiment measures the full tool-and-prompt variant, so it cannot isolate the contribution of caching.
+\begin{itemize}
+\item \emph{“make sure the verifier checks that diagrams are preserved too”}
+This led to comparing the exported proofs with the original source pages.
+\item \emph{“Since the humans dont quite agree, can we also have it so that
+there's more leniency for the agent?”}
+This prompted the revised open-response acceptance rule.
+\item \emph{“wouldn't it be better for the model to get some sort of reference
+(eg last year's exam \& grades), like the humans do?”}
+This prompted the marked calibration examples, separate from the questions used for scoring.
+\end{itemize}
 
+\newpage
+\heading{3. Your Idea and Hypothesis}
+We hypothesize that Pi can use fewer input tokens and finish faster while
+passing at least as many packets if it reads only the evidence needed for
+the task and delegates repeated, rule-based work to local tools. In exam
+digitization and ELA, the agent often needs a few pages from a long booklet.
+We give it a PDF tool that returns page previews, search snippets or selected
+pages, including continuations. Inside that tool, we test an inverted index
+that maps three-character sequences to pages and a Bloom filter that stores
+those sequences for each page. Both screen out pages that cannot contain
+mandatory pattern fragments, then run the original regex on the candidates.
+Page selection should cut model input. Indexing should speed up repeated
+searches when enough queries reuse the index, with the same snippets sent to
+the model. For handwritten packets, we ask Pi to batch the required image
+reads and avoid rereading pages, which could reduce tool turns while
+retaining the evidence needed to grade each paper.
+
+Noisy multiple-choice grading repeats the same scoring procedure across
+rosters, so we move it into a local scorer that writes the grade file in one
+call. Within that scorer, an exact cache stores the resolved choice or
+rejection for each normalized final answer within a question. A separate
+Bloom screen stores full option text and single-character deletion signatures
+as hashes, so impossible typo matches can skip exact checking. We expect
+delegation to save model turns and the cache and filter to save local work.
+For open responses, a packet tool returns the rubric and all answers
+together to avoid repeated reads. We use MinHash signatures of answer word
+sets to propose groups, then check their word overlap. Seeing similar answers
+together may let Pi reuse rubric reasoning while still scoring each answer
+independently. We compare the combined toolkit and individual variants with
+plain Pi on the same cases and model, measuring input tokens, wall time and
+packet passes. We replay identical PDF searches and scoring inputs to isolate
+local costs, and compare similarity grouping with original-order packets to
+test what grouping adds beyond packaging.
+
+\heading{4. Dataset Design and Variation}
+The ten cases per task vary the kind and volume of evidence. Digitization
+includes MIT and Regents PDFs, page-spanning questions, reading passages and
+a scan with an OCR draft. MCQ rosters vary in size and include revisions,
+letter--wording conflicts and spelling slips. Open-response questions span
+different topics and show variation in human agreement. Algebra papers contain
+handwritten reasoning and diagrams. ELA mixes argument essays and text
+analysis across exam sessions. These contrasts let us check when precise
+local rules or selective retrieval help and when scoring still depends on
+judgment. They give limited evidence about other courses or larger rosters.
+
+Each comparison uses identical prompts, attachments, skills and verifiers
+on the same cases. We control the model and provider as described below,
+retain wrong answers and execution errors, and select trials by start time.
+Some Task 0 attempts produced no result file, so their costs are missing
+from the reported total.
+
+We use separate controls to measure what the algorithms add. On noisy
+multiple choice, the direct scorer isolates the value of reusing exact
+answers or screening typo candidates with a Bloom filter. On PDFs, we
+replay identical queries to measure whether a Bloom filter or inverted
+index saves lookup time and memory while returning the same snippets.
+For open responses, the original-order control gives Pi the same answers,
+rubric and grading instructions. Comparing it with LSH tests whether
+grouping similar answers adds value beyond packaging them together.
+
+\clearpage
+\heading{5. Baseline and Fair Comparisons}
+The baseline is the course's
+\href{https://github.com/RUSH-LAB/nanoagent/tree/970510d16/benchmark/pi-runner}{Pi runner}
+(version 1.8.0, benchmark 0.6.2) with its coding tools. All modifications
+use DeepSeek V4.1 Flash 1017 through Nebius with medium reasoning effort.
+All variants inherit the same agent loop and sandbox. The combined variant
+offers every tool, including on tasks where some are irrelevant. Their
+descriptions still consume context. The tools see workspace inputs only.
+
+The table shows plain Pi on the first matched DeepSeek attempt per case.
+Each task has a mean row and a median row. Input includes cached tokens.
+Seconds and cents are per attempt. USD is the total cost for the task.
+See \hyperlink{open-response-agreement}{Appendix A for open-response mark agreement.}
+
+{\scriptsize\metrics[Task]{draft-baseline}}
+
+\newpage
+\heading{6. Harness Modifications}
+\topic{pi-context}
+The first opportunity was to stop bringing unrelated booklet pages into the
+model context. A local MCP tool returns a short index of physical PDF pages,
+regular-expression snippets or complete text from selected pages. The model decides which pages
+to inspect, including continuations. Instructions encourage batching image
+reads and avoiding repeated reads. For image-only Algebra, only the instructions
+are relevant. We never crop handwriting or discard evidence from the original.
+
+\topic{pi-direct and pi-cache}
+The choice rules are deterministic, so each roster gives Pi essentially the
+same parsing and matching problem. We packaged that procedure once so Pi
+can call it without writing and debugging a new scorer. The direct tool reads
+a single-choice exam, key and roster and writes the required CSV. It resolves final selections, validates letters against wording
+and compares whole options before testing one spelling slip. Students often
+submit the same final text. Within each tool invocation, the cache maps a
+normalized final response to a resolved option or rejection for that question.
+This cache is separate from provider-side input caching.
+
+\topic{pi-bloom}
+We tested whether a cheap membership check could rule out impossible typo
+matches before performing the exact checks. This matters most for inputs
+that reach spelling resolution, including cache misses when caching is
+enabled. The standalone Bloom variant isolates screening. The combined
+scorer uses both. For each choice the tool indexes the complete wording and every
+single-character deletion. Three digest slices address separate bit ranges.
+Two strings one insertion, deletion, substitution or adjacent swap apart
+share at least one such signature. If none of the answer signatures could
+be present we skip that choice's spelling check. A positive still needs exact
+validation and uniqueness. This guards against false-positive awards.
+
+\topic{pi-context-index and pi-context-bloom}
+The page selector already limits text sent to Pi. We added two search
+implementations to test whether it could also avoid running a regex over
+irrelevant pages, especially on repeated searches. Both reuse normalized
+PDF text while the document bytes stay unchanged. The inverted index maps
+overlapping character trigrams to sets of pages. The Bloom variant stores
+trigram membership in a compact bit array per page. Both screen on mandatory
+pattern fragments where possible and verify candidates with the original
+regex. Identical queries should return identical snippets, so the expected
+difference is in search time and index memory. Appendix A describes the replay.
+
+\topic{pi-lsh and pi-order}
+We tried presenting similar answers together so Pi could reuse a line of
+rubric reasoning across adjacent responses. A compact original-order packet
+gives Pi the same information in a single tool result and tests how much of
+the benefit comes from packaging alone. Similar wording can conceal a missing
+step or a negation, so the tool supplies the original answers for independent
+grading. For each question, the model sees the full rubric, all answers and
+the original output order. We tokenize case-folded words as sets, take 32 minima from
+two-byte BLAKE2b digest slices and bucket by 16 pairs. A shared band proposes
+a representative. We join its group only when exact word-set Jaccard similarity
+is at least 0.15, choosing the closest eligible representative. Empty responses
+stay separate. The original-order control returns a single batch per question.
+Grouping never assigns marks. Both tools ask for independent judgments.
+
+\topic{pi-combined}
+We combined the tools to see how a single general-purpose configuration
+would perform across varied inputs when Pi chose the tool. Pi receives the
+page selector, the cached scorer with a Bloom screen and the similarity
+packet tool. Each task can exercise different components.
+We count a tool call when its name appears in the transcript and retain runs
+where Pi never called it.
+
+\heading{7. Evaluation Metrics}
+We look for savings while maintaining grading accuracy. Our three primary
+metrics are complete packets passed, mean input tokens and mean wall time
+per attempt. A packet pass shows that the agent delivered every required
+grade or item correctly and in the required format. Input tokens measure
+how much material the model processes, where selective reading and compact
+tool results should help. Wall time measures how long a user waits and
+includes the cost of running the tools. Together, the two efficiency
+metrics show whether a smaller context translates into a faster result.
+
+We keep incorrect outputs and execution errors in the comparisons because a
+quick failure can make a variant look efficient. We report which cases
+changed from pass to fail or vice versa, since an unchanged pass count can
+hide those changes. Criterion-level agreement and individual paper scores
+show changes in accuracy when whole-packet results are tied. We also report
+medians, uncached input, output tokens, tool calls and cost. These show
+whether the averages reflect typical cases and whether lower input use
+translates into lower spend.
+
+We ran three trials per case for the repeated digitization, noisy MCQ and
+open-response comparisons. Appendix A reports pass counts by trial and the
+range of trial means for input and time. For repeated comparisons, we
+average within each case and then compare the same cases across harnesses.
+We hold the model, provider and task inputs fixed. Model sampling, prefix
+caching, concurrency and provider load can still vary. The MCQ scorer
+reduced mean input and latency in every trial, while the combined variant's
+first-trial digitization speedup reversed in both repeats. We report the
+single-trial comparisons as observations on those runs.
+
+\clearpage
+\heading{8. Experimental Results}
+Across the same cases, Pi passed \PiPass{} and the combined variant passed
+\CombinedPass{}. The variant gained \Gained{} cases and lost \Lost{}.
+It used \InputReduction\% fewer input tokens, took \TimeReduction\% less time
+and cost \CostReduction\% less on the first matched trial.
+
+Median paired savings were \InputPaired\% of input, \TimePaired\% of elapsed time
+and \CostPaired\% of cost relative to Pi.
+
+{\footnotesize\metrics{draft-overview}}
+{\footnotesize Each harness shows means followed by medians per attempt. Input includes cached tokens. Calls count tool uses. Cents are per attempt and USD is total cost.}
+
+\includegraphics[width=\linewidth]{ratios.pdf}
+
+{\small\textbf{Combined divided by Pi.} Each bar compares the same task and cases.
+The dashed line marks equal use. Smaller values mean less resource use.
+A quick incorrect answer also uses fewer resources, so the pass counts matter.}
+
+The comparison adds \ExtraCount{} runs costing \$\ExtraCost{}, including
+controls and repeats. The per-task table compares each variant with Pi on the same DeepSeek
+model and cases. Appendix A provides the repeated trials and local replays.
+
+\newpage
+\subsection*{Matched first-trial results}
+{\small First DeepSeek trial per case. Each harness shows means followed by medians.
+Cents are per attempt and USD is total cost.
+See \hyperlink{open-response-agreement}{Appendix A for open-response mark agreement.}}
+{\scriptsize\metrics{draft-results}}
+
+\clearpage
+We ran three trials per case for selected comparisons in digitization, noisy
+multiple choice and open-response grading. Appendix A's
+\hyperlink{repeated-trials}{Repeated trials} section reports the pooled
+results and how pass counts, input tokens and elapsed time varied across trials.
+
+\input{discussion}
+
+\clearpage
+\heading{Appendix A. Detailed Measurements}
+\heading{Paired percentage reductions relative to Pi}
+For each resource and case, we calculate $100(1-\mathrm{variant}/\mathrm{Pi})$,
+then take the median across matched cases. A positive value means a saving.
+A negative value means higher use. We retain outliers and failed attempts.
+The first row pools pi-combined cases with equal weight. Other rows use only that task.
+This measure differs from comparing group means or dividing two medians.
+
+\begin{center}\scriptsize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule Task & Variant & Input & Cached & Output & Calls & Time & Cost\\\midrule
+\rowsinput draft-changes.tex
+\bottomrule\end{tabular*}
+\end{center}
+
+\subsection*{How often did the variant use fewer resources?}
+{\scriptsize\begin{center}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Task & Variant & MCP & Fresh & Input & Time & Cost\\\midrule
+\rowsinput draft-paired.tex
+\bottomrule
+\end{tabular*}\end{center}
+MCP counts cases with at least one added tool call. Fresh shows mean / median uncached input. Input, time and cost count strict wins over Pi on the same case.
+A resource win may coincide with a grading error.}
+
+\newpage
+\heading{Can a Bloom filter reduce document context?}
+\topic{Controlled replay}
+We replayed the \SearchQueries{} PDF searches from the original context and
+combined runs on digitization and the original combined runs on ELA.
+We count each query separately, including repeats. Direct page selections and
+page previews bypass search. The replay compares identical questions about
+identical text, independent of the model's choice of pages.
+
+The two new variants share pi-context's prompt and tool interface. They
+extract and normalize the PDF once on the first search and reuse that document
+while its bytes stay unchanged. Search patterns can match partial words.
+We index overlapping three-character ASCII sequences so that a substring
+can match without being a complete word. We intersect mandatory sequences
+and take the union across alternatives. An alternative with no safe constraint
+keeps every page. The original regex checks each remaining page.
+
+The exact index maps each sequence to a bit set of pages. The Bloom version
+sets four positions from a BLAKE2b digest in an 8,192-bit array per page.
+All three methods returned the recorded snippets byte for byte.
+
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Method & Build ms & KiB & Search $\mu$s & Kept & Skipped & False positive\\\midrule
+Scan & --- & --- & \SearchScan & \SearchPages & 0\% & ---\\
+Inverted & \SearchIndexBuild & \SearchIndexSize & \SearchIndexSearch & \SearchIndexKept & \SearchIndexSkipped\% & \SearchIndexFalse\%\\
+Bloom & \SearchBloomBuild & \SearchBloomSize & \SearchBloomSearch & \SearchBloomKept & \SearchBloomSkipped\% & \SearchBloomFalse\%\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Median PDF extraction took \SearchExtract{} ms before indexing. Times are
+medians across queries after timing five builds and 21 warm searches per query.
+Memory counts the retained Python index only. Of \SearchPages{} page-query
+pairs, \SearchHits{} matched. False positive is the share of nonmatching
+pages admitted for regex verification. Even exact sequences can occur out of
+order. Bloom added \SearchCollisions{} extra pages, or \SearchCollisionRate\%
+of the pages the inverted index rejected.
+
+\subsection*{Did the live agent use search?}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Task & Variant & Cases & Searches & Repeat & Med input & Tool s\\\midrule
+\rowsinput draft-retrieval.tex
+\bottomrule
+\end{tabular*}
+\end{center}
+Cases gives the number of runs with a search. Repeat counts searches beyond the first
+within each run. Tool seconds show mean / median across all cases.
+The indexed runs used a later provider session than the original Pi trials.
+In ELA case \LargestCase{}, the inverted variant used \LargestInput{} input
+tokens with \LargestSearches{} searches. That outlier drove up the mean
+without exercising the index. No variant searched often enough to make
+the extra construction time worthwhile on these documents.
+
+\newpage
+\hypertarget{repeated-trials}{}
+\heading{Repeated trials}
+{\small Pooled measurements include the first trial and both repeats.
+Each row includes the same number of attempts on every case. See
+\hyperlink{open-response-agreement}{Agreement on open responses} for criterion-level accuracy.}
+{\footnotesize\metrics{draft-pooled}}
+\subsection*{Variation across trials}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Task & Harness & Passes & Mean input & Mean s & Med s\\\midrule
+\rowsinput draft-stability.tex
+\bottomrule
+\end{tabular*}
+\end{center}
+Passes are listed in trial order. Ranges span the smallest and largest trial
+means. Median time pools all attempts for that row. We repeated the structured
+tasks because they allow clean checks for lost text or altered marks. We added
+repeats for the two open-response controls after seeing a small first-trial
+difference, then completed the matching Pi repeats. Other configurations
+have one attempt per case. Concurrency, prefix caching,
+model sampling and provider load vary over time. A few seconds of difference
+on an individual case need not persist. In particular, the combined version
+was faster on digitization in its first trial and slower in both repeats.
+The MCQ scorer reduced mean input and latency in every trial.
+
+\newpage
+\heading{Paired reductions against controls}
+Rows with an indexed context variant compare first attempts. Other rows
+compare three trials per case. We first average the trials within each
+case for each harness, then compute the percentage saved relative to the
+listed baseline and take the median over cases. Positive values mean less
+use. We compare open-response grouping with both Pi and the original-order
+tool. The latter holds packet formatting and grading instructions fixed.
+\begin{center}\scriptsize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllrrrrrr@{}}
+\toprule Task & Baseline & Variant & Input & Cached & Output & Calls & Time & Cost\\\midrule
+\rowsinput draft-controls.tex
+\bottomrule\end{tabular*}
+\end{center}
+
+\subsection*{Local PDF replay}
+The same searches were timed with and without indexing. Each cell shows
+mean / median across queries. The last column gives the median percentage
+reduction in warm lookup time relative to scanning the same query.
+Construction and extraction are outside the timed search.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule Method & Build ms & Index KiB & Search $\mu$s & Saved (\%)\\\midrule
+\rowsinput draft-search-pairs.tex
+\bottomrule\end{tabular*}
+\end{center}
+\topic{Local scoring}
+Across \LocalCells{} cells, \LocalHits{} reused a normalized response in the
+same question. CPU time in milliseconds for all rosters, shown as mean /
+median, was \LocalDirectMs{} for direct scoring, \LocalCacheMs{} with caching,
+\LocalBloomMs{} with filtering and \LocalBothMs{} with both. Compared with
+direct scoring in the same round, median savings were \LocalCacheChange\%,
+\LocalBloomChange\% and \LocalBothChange\%, respectively. We rotated execution
+order over twenty rounds, included CSV processing and checked all results
+outside the timed section. These local measurements exclude model and
+startup time.
+
+\newpage
+\hypertarget{open-response-agreement}{}
+\heading{Agreement on open responses}
+\topic{Grouping}
+The similarity tool organized \LocalResponses{} responses into \LocalBatches{}
+batches. Of these responses, \LocalGrouped{} shared a batch with a peer.
+We checked that flattening the batches preserved every ID and answer. Similarity
+can miss a paraphrase or link answers that differ by a negation. Every response
+still needs its own score.
+
+\subsection*{Agreement with human raters}
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Model / harness & Marks & Exact & Accepted & MAE & Bias\\\midrule
+\rowsinput draft-agreement.tex
+\bottomrule
+\end{tabular*}
+\end{center}
+Parentheses identify trials. The pooled rows count repeated judgments of the
+same answers. The Marks column counts criteria from valid CSVs only.
+Exact compares with the rounded
+panel mean. Accepted also includes levels backed by two or more voters.
+MAE is absolute error averaged in grade points and bias is the signed mean
+prediction minus the rounded mean. Comparisons with incomplete coverage can
+favor harnesses that return fewer valid papers. The packet table retains
+all missing or invalid deliveries as failures.
+
+\clearpage
+\heading{Appendix B. Failure Ledger}
+The number before the slash is the case ID and the number after it is the trial.
+Incorrect indicates the verifier's first mismatch. Error indicates an execution
+failure. The companion file \texttt{attempts.csv} reports successful cases too.
+\begingroup\footnotesize\raggedright\setlength{\parskip}{2pt}
+\input{draft-failures}
+\endgroup
 \end{document}
