@@ -1,0 +1,11 @@
+[Page 1: Hand-drawn curve with peaks near (0, 24.5), (12, 24.5), (24, 24.5), troughs near (6, 8.5), (18, 8.5) and additional dots. Retain original graph.]
+D(t)
+8 cos((π/6)t) + 16.[unclear]
+
+[Page 2]
+12 hours
+B(t) = 2.5 cos((π/6)t) + 2.5
+12 = 2π/B
+12B = 2π
+B = π/6
+8.5 ft

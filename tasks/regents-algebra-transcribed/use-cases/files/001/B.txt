@@ -1,0 +1,3 @@
+A = 10 because c is the midline which is
+at 15 and from 15 to 25 there is 10 spaces
+away.

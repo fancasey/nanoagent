@@ -1,0 +1,19 @@
+{
+  "prompt": "I am leading a January Regents scoring session covering both writing tasks. Can you mark all the practice papers and give me separate tallies for argument and text analysis?",
+  "verifier": "verifiers/verifier_005.py",
+  "files": {
+    "P2-A.txt": "use-cases/files/005/P2-A.txt",
+    "P2-B.txt": "use-cases/files/005/P2-B.txt",
+    "P2-C.txt": "use-cases/files/005/P2-C.txt",
+    "P2-D.txt": "use-cases/files/005/P2-D.txt",
+    "P2-E.txt": "use-cases/files/005/P2-E.txt",
+    "P2-rubric.png": "use-cases/files/005/P2-rubric.png",
+    "P3-A.txt": "use-cases/files/005/P3-A.txt",
+    "P3-B.txt": "use-cases/files/005/P3-B.txt",
+    "P3-C.txt": "use-cases/files/005/P3-C.txt",
+    "P3-D.txt": "use-cases/files/005/P3-D.txt",
+    "P3-E.txt": "use-cases/files/005/P3-E.txt",
+    "P3-rubric.png": "use-cases/files/005/P3-rubric.png",
+    "exam.pdf": "use-cases/files/005/exam.pdf"
+  }
+}

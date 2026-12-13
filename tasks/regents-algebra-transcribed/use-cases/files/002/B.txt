@@ -1,0 +1,8 @@
+(3x² − 4x + 7)(x − 2) − [x − 2]³
+[Arrows connect terms of the first two factors.]
+3x² − 6x² − 4x² + 8x + 7x − 14
+[First three terms circled, next two boxed, last marked with a triangle.]
+−7x² + 15x − 14 − [x − 2]³
+[Arrow from the cube to:] x + 2³ = 18
+−7x² + 15x − 14 + 18
+[Boxed] −7x² + 15x + 4 - Answer

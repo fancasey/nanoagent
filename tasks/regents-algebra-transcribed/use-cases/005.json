@@ -1,0 +1,18 @@
+{
+  "prompt": "Before our January grading meeting, I'd like a second read on these radical equations. Some students kept an extra root. Please mark the scans against the supplied rubric and rules and include a sum so I can check my tally.",
+  "verifier": "verifiers/verifier_005.py",
+  "files": {
+    "A-1.png": "use-cases/files/005/A-1.png",
+    "A.txt": "use-cases/files/005/A.txt",
+    "B-1.png": "use-cases/files/005/B-1.png",
+    "B.txt": "use-cases/files/005/B.txt",
+    "C-1.png": "use-cases/files/005/C-1.png",
+    "C.txt": "use-cases/files/005/C.txt",
+    "D-1.png": "use-cases/files/005/D-1.png",
+    "D.txt": "use-cases/files/005/D.txt",
+    "E-1.png": "use-cases/files/005/E-1.png",
+    "E.txt": "use-cases/files/005/E.txt",
+    "rubric.png": "use-cases/files/005/rubric.png",
+    "rules.png": "use-cases/files/005/rules.png"
+  }
+}

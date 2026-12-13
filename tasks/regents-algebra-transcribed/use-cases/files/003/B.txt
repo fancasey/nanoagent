@@ -1,0 +1,18 @@
+3 − 1 = 2
+[Boxed] (x+3) is a factor. there is no remainder.
+[Area grid]
+             x²      + 0x     −2
+   x³ ←  |   x³    |   0x² | −2x  | x
+  3x² ←  |   3x²   |   0x  | −6   | +3
+                        ↓      ↓
+                       −2x    −6
+[Underlined] x² − 2
+
+x³ + 3x² − 2x − 6 = 0
+x²(x+3) − 2(x+3) = 0
+(x+3)(x²−2) = 0
+x = −3  |  x² − 2 = 0
+        |      +2  +2
+        |  √(x²) = √2
+        |  x = ±i√2
+[Boxed] −3, −i√2, i√2

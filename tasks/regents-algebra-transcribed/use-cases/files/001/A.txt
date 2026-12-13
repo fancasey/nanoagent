@@ -1,0 +1,3 @@
+[On graph: marks at 25 and 5, horizontal line near 15, upward and downward arrows each labeled 15. Retain original graph.]
+A = 15
+a = amplitude

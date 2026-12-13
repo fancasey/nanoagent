@@ -28,3 +28,5 @@ uv sync
 (cd benchmark/harnesses-npm && npm ci)
 (cd benchmark/pi-runner && npm ci && npm run build)
 (cd benchmark/viewer && npm ci && npm run build)
+uv run reports/ys121-ru/fetch_ela.py
+uv run reports/ys121-ru/prepare_digitization.py

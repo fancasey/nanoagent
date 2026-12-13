@@ -1,0 +1,13 @@
+{
+  "prompt": "Please prepare the scoring summary for the full batch of August argument papers. I need to see where the essays land on the state rubric.",
+  "verifier": "verifiers/verifier_004.py",
+  "files": {
+    "P2-A.txt": "use-cases/files/004/P2-A.txt",
+    "P2-B.txt": "use-cases/files/004/P2-B.txt",
+    "P2-C.txt": "use-cases/files/004/P2-C.txt",
+    "P2-D.txt": "use-cases/files/004/P2-D.txt",
+    "P2-E.txt": "use-cases/files/004/P2-E.txt",
+    "P2-rubric.png": "use-cases/files/004/P2-rubric.png",
+    "exam.pdf": "use-cases/files/004/exam.pdf"
+  }
+}

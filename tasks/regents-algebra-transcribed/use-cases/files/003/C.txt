@@ -1,0 +1,19 @@
+[Long division]
+             x² − 2
+       _________________
+(x+3) ) x³ + 3x² − 2x − 6
+       −(x³ + 3x²)
+       -----------
+               0 − 2x − 6
+                −(−2x − 6)
+                ----------
+                        0
+yes, (x+3) is a factor because it has a remainder of 0
+
+0 = x³ + 3x² − 2x − 6
+0 = x²(x+3) − 2(x+3)
+0 = (x+3)(x²−2)
+x+3 = 0         0 = x² − 2
+ −3  −3        +2       +2
+[Circled] x=−3   √2 = √(x²)
+                [Circled] ±√2 = x

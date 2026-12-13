@@ -1,0 +1,25 @@
+Long division,
+if there is remainder,
+its not
+[Crossed out: [unclear]]
+x · x² = x³
+x · −2 = −2x
+[Long division]
+                  x² − 2 − 6
+      ________________________
+x + 3 ) x³ + 3x² − 2x − 6
+      −(x³ + 3x²)
+       + −x³ − 3x²
+                  −2x − 6
+                 −(−2x − 6)
+                  +2x + 6
+                 --------
+                        0   no remainder
+yes, (x+3) is a factor b/c remainder is 0
+
+where x = 0
+x³/x² + 3x²/x² − 2x/(−2) − 6/(−2)
+x²(x+3) − 2(x+3)    [Circled] x = 3
+(x²−2)(x+3)
+(x+2)(x−2)(x+3)
+             x = −3

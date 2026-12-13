@@ -1,0 +1,8 @@
+[Page 1: Hand-drawn curve with peaks near (0, 24.5), (12, 24.5), (24, 24.5), troughs near (6, 8.5), (18, 8.5), plotted dots and vertical guide marks. Retain original graph.]
+
+[Page 2]
+18 hours
+B(t) = 5 cos((π/9)x)
+2π/x = π/6
+πx/π = 12π/π   x = 12
+the height is 8.5 as low tide in Derby

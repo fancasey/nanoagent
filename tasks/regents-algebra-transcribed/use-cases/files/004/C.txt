@@ -1,0 +1,9 @@
+[Page 1: Only the printed graph B(t). No added curve.]
+
+[Page 2]
+(5 · P)/5 = 2π/5
+P = 2π/5
+C = (5 + 0)/2 = 2.5
+A = (5 + 0)/2 = 2.5
+2.5 cos(5t) + 2.5
+[Low tide answer blank.]
