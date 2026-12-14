@@ -6,15 +6,3 @@ tasks: [exam-digitization, noisy-mcq-grading, semantic-open-grading, regents-alg
 models: [deepseek/deepseek-v4.1-flash-1017, qwen/qwen3.5-flash-02-23]
 # The harnesses of your runs: the reference harnesses for Task 0, then your own.
 harnesses: [claude, codex, hermes, pi, dsh]
-repeats: 3
-# The primary comparison uses the earliest current run of every case.
-variants:
-  exam-digitization: [pi-context, pi-context-index, pi-context-bloom, pi-combined]
-  noisy-mcq-grading: [pi-direct, pi-cache, pi-bloom, pi-combined]
-  semantic-open-grading: [pi-order, pi-lsh, pi-combined]
-  regents-algebra-grading: [pi-combined]
-  regents-ela-grading: [pi-context, pi-context-index, pi-context-bloom, pi-combined]
-stability:
-  exam-digitization: [pi, pi-context, pi-combined]
-  noisy-mcq-grading: [pi, pi-direct, pi-cache, pi-bloom, pi-combined]
-  semantic-open-grading: [pi, pi-order, pi-lsh]

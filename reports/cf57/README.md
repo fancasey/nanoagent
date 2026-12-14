@@ -8,6 +8,7 @@ From the repository root with the recorded runs in `outputs/`, run
 
 ```bash
 uv run --with matplotlib reports/cf57/make_numbers.py
+uv run --with matplotlib reports/cf57/make_analysis.py
 latexmk -cd -pdf reports/cf57/report.tex
 ```
 

@@ -5,6 +5,7 @@
 \definecolor{teal}{HTML}{11665F}
 \hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Reducing repeated work in exam grading}}
 \input{numbers.tex}
+\input{analysis_numbers.tex}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \newcommand{\heading}[1]{\section*{\color{ink}#1}}
@@ -55,7 +56,16 @@ the tested model, provider and harness combinations. We use DeepSeek for the
 modification experiments because it completed all reference attempts and
 let us measure efficiency on structured tasks with strong baseline accuracy.
 
-\input{task0.tex}
+\clearpage
+\subsection*{Reference harnesses on DeepSeek}
+\includegraphics[width=\linewidth]{main_plot.pdf}
+
+The figure shows the pass rate and mean input tokens per run across all
+DeepSeek reference runs matching the benchmark and task versions. This
+includes repeated Pi runs, so the bars can differ from the first-attempt
+tables that follow.
+
+\input{reference_tables.tex}
 \clearpage
 \heading{Problem Statement}
 We study automatic grading when student answers and exam materials have
@@ -378,7 +388,7 @@ and \CostPaired\% of cost relative to Pi.
 {\footnotesize\metrics{overview}}
 {\footnotesize Each harness shows means followed by medians per attempt. Input includes cached tokens. Calls count tool uses. Cents are per attempt and USD is total cost.}
 
-\includegraphics[width=\linewidth]{main_plot.pdf}
+\includegraphics[width=\linewidth]{comparison.pdf}
 
 {\small\textbf{Combined divided by Pi.} Each bar compares the same task and cases.
 The dashed line marks equal use. Smaller values mean less resource use.

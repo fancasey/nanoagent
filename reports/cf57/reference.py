@@ -1,12 +1,9 @@
 """Export the Task 0 matrix separately from the earlier harness comparison."""
 
 import csv
-import sys
 from statistics import mean
 
-from slimconfig import load_config
-
-from make_numbers import HERE, ReportConfig, collect, right, stats, status, why
+from make_analysis import HERE, collect, load_report, right, stats, status, why
 from panel_metrics import table as panel_table
 
 
@@ -83,4 +80,4 @@ def main(config):
 
 
 if __name__ == "__main__":
-    main(load_config(ReportConfig, [str(HERE / "report.yaml"), *sys.argv[1:]]))
+    main(load_report())

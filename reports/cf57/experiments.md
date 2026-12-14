@@ -25,11 +25,12 @@ tasks='tasks=[exam-digitization,noisy-mcq-grading,semantic-open-grading,regents-
 ./run.sh sweep 'tasks=[exam-digitization,regents-ela-grading]' 'harnesses=[pi,pi-context,pi-context-bloom,pi-context-index]' max_parallel=2
 ./run.sh sweep 'tasks=[semantic-open-grading]' 'harnesses=[pi]' repeats=3 max_parallel=4
 uv run --with matplotlib reports/cf57/make_numbers.py
+uv run --with matplotlib reports/cf57/make_analysis.py
 latexmk -cd -pdf -halt-on-error reports/cf57/report.tex
 latexmk -cd -c reports/cf57/report.tex
 ```
 
-The comparisons use the first model in [report.yaml](report.yaml). The same file defines matched variants and the repeated subset. Results require all cases, including failed trials. Times in the CSV are seconds. Input includes cached input, and output includes reasoning where reported. The per-run cost is in USD. Variant calls are recorded by name, including unsuccessful invocations. A blank entry means no added tool call was observed for a variant. Reference harnesses have no added tools. Concurrency changes what the provider can reserve, so sequential reproduction may require a lower max_parallel as credit falls.
+The comparisons use the first model in [report.yaml](report.yaml). [analysis.yaml](analysis.yaml) defines matched variants and the repeated subset. Results require all cases, including failed trials. Times in the CSV are seconds. Input includes cached input, and output includes reasoning where reported. The per-run cost is in USD. Variant calls are recorded by name, including unsuccessful invocations. A blank entry means no added tool call was observed for a variant. Reference harnesses have no added tools. Concurrency changes what the provider can reserve, so sequential reproduction may require a lower max_parallel as credit falls.
 
 The optional CPU diagnostic (`uv run reports/cf57/mechanisms.py`) rotates four scoring modes over the same ten rosters. Each iteration writes to a temporary workspace. It checks every resulting file against the course verifier outside the timed section. It also checks the response multiset after grouping. The local timings depend on hardware and load. Local timing measurements are excluded from the report.
 
